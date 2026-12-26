@@ -1553,6 +1553,65 @@
       const kembali = bayar - total;
       document.getElementById('teks-kembalian').textContent = kembali >= 0 ? formatRupiah(kembali) : 'Kurang ' + formatRupiah(Math.abs(kembali));
     }
+    async function simpanTransaksiFallback({ metode, bayar, cashierName, buyerName }) {
+      const nextProducts = JSON.parse(JSON.stringify(produk));
+      const nextHistory = JSON.parse(JSON.stringify(riwayat));
+      const soldItems = [];
+      let total = 0;
+      for (const input of keranjang) {
+        const product = nextProducts.find(item => String(item.id) === String(input.id));
+        if (!product) throw new Error(`Menu ${input.nama} tidak ditemukan.`);
+        if (Number(product.stok) < Number(input.qty)) throw new Error(`Stok ${product.nama} tidak mencukupi.`);
+        product.stok = Number(product.stok) - Number(input.qty);
+        const price = Number(product.harga);
+        total += price * Number(input.qty);
+        soldItems.push({
+          id: product.id,
+          nama: product.nama,
+          harga: price,
+          qty: Number(input.qty),
+          returnedQty: 0
+        });
+      }
+      if (metode === 'Tunai' && Number(bayar) < total) throw new Error('Uang bayar kurang.');
+      const transactionId = typeof crypto?.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const now = new Date();
+      const transaction = {
+        id: transactionId,
+        waktu: now.toLocaleString('id-ID'),
+        createdAt: now.toISOString(),
+        total,
+        metode,
+        bayar: metode === 'Tunai' ? Number(bayar) : total,
+        cashierName,
+        buyerName,
+        detail: soldItems.map(item => `${item.nama} (${item.qty}×)`).join(', '),
+        items: soldItems,
+        status: 'completed',
+        refundAmount: 0,
+        refunds: []
+      };
+      nextHistory.push(transaction);
+      const updatedAt = now.toISOString();
+      const { data, error } = await supabaseClient.from('pos_state').upsert({
+        id: 1,
+        products: nextProducts,
+        history: nextHistory,
+        settings: settingsCloudReady ? JSON.parse(JSON.stringify(settings)) : {},
+        updated_at: updatedAt
+      }).select('updated_at').single();
+      if (error) throw error;
+      localStorage.setItem('mbaer_risolerrr_produk', JSON.stringify(nextProducts));
+      localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(nextHistory));
+      return {
+        products: nextProducts,
+        history: nextHistory,
+        updated_at: data?.updated_at || updatedAt,
+        transaction
+      };
+    }
     async function prosesBayar() {
       if (!keranjang.length) return showToast('Keranjang masih kosong!');
       const cashierName = document.getElementById('nama-kasir').value.trim();
@@ -1569,13 +1628,33 @@
       const linesWA = [`*${INFO_TOKO.nama.toUpperCase()}*`, INFO_TOKO.alamat, `WA: ${INFO_TOKO.wa} | IG: ${INFO_TOKO.ig}`];
       let htmlItems = '';
       try {
-        const result = await supabaseClient.invoke('sale', {
-          items: keranjang.map(item => ({ id: item.id, qty: item.qty })),
-          metode,
-          bayar,
-          cashierName,
-          buyerName: document.getElementById('nama-pembeli').value.trim()
-        });
+        let result;
+        try {
+          result = await supabaseClient.invoke('sale', {
+            items: keranjang.map(item => ({ id: item.id, qty: item.qty })),
+            metode,
+            bayar,
+            cashierName,
+            buyerName: document.getElementById('nama-pembeli').value.trim()
+          });
+        } catch (backendError) {
+          const message = String(backendError?.message || '').toLowerCase();
+          const backendUnavailable =
+            message.includes('failed') ||
+            message.includes('network') ||
+            message.includes('tidak dikenal') ||
+            message.includes('fungsi') ||
+            backendError?.status === 404 ||
+            backendError?.status === 405;
+          if (!backendUnavailable) throw backendError;
+          result = await simpanTransaksiFallback({
+            metode,
+            bayar,
+            cashierName,
+            buyerName: document.getElementById('nama-pembeli').value.trim()
+          });
+          showToast('Transaksi disimpan melalui fallback POS');
+        }
         terapkanStateTransaksi(result);
         const transaction = result.transaction;
         const waktu = transaction.waktu;
