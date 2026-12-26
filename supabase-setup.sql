@@ -12,7 +12,9 @@ alter table public.pos_state
 alter table public.pos_state enable row level security;
 
 revoke all on public.pos_state from anon, public;
-grant select, insert, update on public.pos_state to authenticated;
+revoke insert, update, delete on public.pos_state from authenticated;
+grant select on public.pos_state to authenticated;
+grant update (products, settings) on public.pos_state to authenticated;
 
 drop policy if exists "Authenticated POS users can access shared state" on public.pos_state;
 create policy "Authenticated POS users can access shared state"
@@ -21,6 +23,22 @@ create policy "Authenticated POS users can access shared state"
   to authenticated
   using (true)
   with check (true);
+
+create or replace function public.pos_touch_updated_at()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+begin
+  new.updated_at := greatest(now(), old.updated_at + interval '1 microsecond');
+  return new;
+end;
+$$;
+
+drop trigger if exists pos_state_touch_updated_at on public.pos_state;
+create trigger pos_state_touch_updated_at
+before update on public.pos_state
+for each row execute function public.pos_touch_updated_at();
 
 insert into public.pos_state (id, products, history)
 values (

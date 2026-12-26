@@ -98,6 +98,10 @@
     .opacity-50 { opacity: .5; } .cursor-not-allowed { cursor: not-allowed; }
     header { background: linear-gradient(90deg,#f8a8c5,#f4bfd1,#c98db1); color: #fff; }
     header > div { min-height: 66px; }
+    .header-store-brand { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+    .header-store-copy { text-align: center; }
+    #header-store-name { font-family: var(--header-font, Nunito), "Comic Sans MS", Arial, sans-serif; font-size: var(--header-size, 22px); }
+    header nav { justify-content: center; margin: 0 auto; }
     header button, main button { border: 0; }
     input, select { background: #fff; border: 1px solid #d6d3d1; }
     .min-h-screen { min-height: 100vh; }
@@ -275,6 +279,16 @@
         position: fixed; left: 0; top: 0; width: 58mm;
         padding: 4mm; font-size: 11px;
       }
+      #print-report, #print-report * { visibility: visible; }
+      #print-report {
+        position: fixed; inset: 0; display: block; overflow: visible;
+        padding: 8mm; background: #fff; color: #111; font: 10pt Arial, sans-serif;
+      }
+      #print-report h1 { text-align: center; margin: 0 0 12px; }
+      #print-report .report-summary { display: flex; justify-content: space-between; margin: 12px 0; }
+      #print-report table { width: 100%; border-collapse: collapse; }
+      #print-report th, #print-report td { border: 1px solid #aaa; padding: 5px; text-align: left; }
+      #print-report th { background: #f3f4f6; }
       .no-print { display: none !important; }
     }
   </style>
@@ -327,9 +341,9 @@
   <div id="app-shell" hidden>
   <header class="bg-gradient-to-r from-amber-800 via-amber-700 to-orange-700 text-white shadow-lg sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-2">
+      <div class="header-store-brand">
         <img src="logo-risolerrr.png" alt="Logo Risolerrr" class="header-logo">
-        <div>
+        <div class="header-store-copy">
           <h1 id="header-store-name" class="text-lg sm:text-xl font-extrabold tracking-tight">Toko Mbaer - Risolerrr</h1>
           <p id="header-store-contact" class="text-[11px] text-amber-100">Jl. Kubis IV No.26, Pondok Cabe Ilir, Pamulang • 0882-0224-07109 • @Risolerrr_</p>
         </div>
@@ -349,9 +363,9 @@
     <section id="hal-dashboard" class="space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/70">
-          <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Omzet</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Omzet Bersih</p>
           <p id="dash-omzet" class="text-2xl font-extrabold text-emerald-700 mt-1">Rp 0</p>
-          <p class="text-xs text-stone-500 mt-1">Akumulasi transaksi tersimpan</p>
+          <p id="dash-omzet-detail" class="text-xs text-stone-500 mt-1">Setelah dikurangi refund</p>
         </div>
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/70">
           <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Jumlah Transaksi</p>
@@ -425,6 +439,16 @@
               <option value="Transfer">Transfer</option>
             </select>
           </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600" for="nama-kasir">Nama Kasir</label>
+            <input type="text" id="nama-kasir" maxlength="80" required placeholder="Nama kasir"
+              class="w-full border border-stone-300 rounded-xl p-2.5 mt-1 text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600" for="nama-pembeli">Nama Pembeli (opsional)</label>
+            <input type="text" id="nama-pembeli" maxlength="120" placeholder="Nama pembeli"
+              class="w-full border border-stone-300 rounded-xl p-2.5 mt-1 text-sm">
+          </div>
           <div id="wrap-bayar">
             <label class="text-xs font-semibold text-stone-600">Uang Bayar (Rp)</label>
             <input type="number" id="input-bayar" oninput="hitungKembalian()" placeholder="Contoh: 50000"
@@ -433,7 +457,7 @@
           <div class="flex justify-between text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">
             <span>Kembalian</span><span id="teks-kembalian">Rp 0</span>
           </div>
-          <button onclick="prosesBayar()" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold">Bayar &amp; Buat Struk</button>
+          <button id="checkout-button" onclick="prosesBayar()" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold">Bayar &amp; Buat Struk</button>
         </div>
       </div>
     </section>
@@ -465,15 +489,28 @@
       <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4">
         <div>
           <h2 class="text-lg font-bold">Riwayat Penjualan</h2>
-          <p class="text-xs text-stone-500">Hapus riwayat / reset omzet dilindungi password</p>
+          <p class="text-xs text-stone-500">Retur/refund tersedia untuk owner dan kasir. Hapus transaksi/reset omzet khusus owner.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <div class="text-right bg-emerald-50 px-4 py-2 rounded-xl">
-            <span class="text-[11px] uppercase text-emerald-800 font-semibold">Total Omzet</span>
+            <span class="text-[11px] uppercase text-emerald-800 font-semibold">Omzet Bersih</span>
             <p id="total-omzet" class="font-extrabold text-emerald-700 text-lg">Rp 0</p>
           </div>
-          <button onclick="bukaModalPassword('semua')" class="bg-rose-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold">Reset Omzet &amp; Riwayat</button>
+          <div class="text-right bg-rose-50 px-4 py-2 rounded-xl">
+            <span class="text-[11px] uppercase text-rose-800 font-semibold">Total Refund</span>
+            <p id="total-refund" class="font-extrabold text-rose-700 text-lg">Rp 0</p>
+          </div>
+          <div class="text-right bg-stone-100 px-4 py-2 rounded-xl">
+            <span class="text-[11px] uppercase text-stone-600 font-semibold">Penjualan Kotor</span>
+            <p id="total-gross" class="font-extrabold text-stone-700 text-lg">Rp 0</p>
+          </div>
+          <button id="reset-history-button" onclick="bukaModalPassword('semua')" class="hidden bg-rose-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold">Reset Omzet &amp; Riwayat</button>
         </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="unduhLaporanExcel()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold">Unduh Excel (CSV)</button>
+        <button onclick="simpanLaporanPdf()" class="bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold">Cetak / Simpan PDF</button>
+        <p class="self-center text-xs text-stone-500">Laporan memuat penjualan kotor, refund, omzet bersih, kasir, dan pembeli.</p>
       </div>
       <div id="daftar-riwayat" class="space-y-3"></div>
     </section>
@@ -501,6 +538,25 @@
           <label class="block text-sm font-semibold">Instagram
             <input id="setting-store-ig" class="settings-input" maxlength="50">
           </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-sm font-semibold">Font header
+              <select id="setting-header-font" class="settings-input">
+                <option value="Nunito">Nunito</option>
+                <option value="Quicksand">Quicksand</option>
+                <option value="Comic Sans MS">Comic Sans</option>
+                <option value="Trebuchet MS">Trebuchet</option>
+                <option value="Arial">Arial</option>
+              </select>
+            </label>
+            <label class="block text-sm font-semibold">Ukuran font header
+              <select id="setting-header-size" class="settings-input">
+                <option value="18">Kecil</option>
+                <option value="22">Sedang</option>
+                <option value="26">Besar</option>
+                <option value="30">Ekstra besar</option>
+              </select>
+            </label>
+          </div>
         </div>
         <p id="profile-status" class="settings-status"></p>
         <button type="submit" class="settings-save">Simpan profil toko</button>
@@ -518,6 +574,25 @@
           <button type="button" class="theme-swatch" data-theme-choice="mint" aria-pressed="false" onclick="pilihTema('mint')"><span class="theme-dot" style="background:#56a889"></span>Mint</button>
         </div>
         <p id="theme-status" class="settings-status"></p>
+      </div>
+
+      <div id="modal-retur" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-3 max-h-screen overflow-y-auto">
+          <div>
+            <h3 class="text-lg font-bold">Retur / Refund</h3>
+            <p class="text-xs text-stone-600">Pilih jumlah barang yang diretur. Refund hanya dicatat di POS; pengembalian uang dilakukan manual.</p>
+          </div>
+          <div id="retur-items" class="space-y-2"></div>
+          <label class="block text-sm font-semibold">Catatan retur (opsional)
+            <input id="retur-reason" maxlength="300" class="w-full border border-stone-300 rounded-xl p-2.5 mt-1 text-sm" placeholder="Contoh: pesanan dibatalkan">
+          </label>
+          <p id="retur-total" class="font-bold text-rose-700"></p>
+          <p id="retur-error" class="text-xs text-rose-600"></p>
+          <div class="flex gap-2">
+            <button onclick="konfirmasiRetur()" class="flex-1 bg-rose-600 text-white py-2.5 rounded-xl text-sm font-bold">Catat Retur</button>
+            <button onclick="tutupModalRetur()" class="px-4 bg-stone-200 rounded-xl text-sm font-semibold">Batal</button>
+          </div>
+        </div>
       </div>
 
       <form id="account-profile-form" class="settings-card space-y-3">
@@ -590,6 +665,7 @@
           <p id="receipt-store-address" class="text-[10px]">Jl. Kubis IV No.26, Pondok Cabe Ilir, Pamulang, Tangerang Selatan, 15418</p>
           <p id="receipt-store-contact" class="text-[10px]">WA: 0882-0224-07109 | IG: @Risolerrr_</p>
           <p id="struk-waktu" class="text-[10px] mt-1"></p>
+          <p class="text-[10px]">Kasir: <span id="struk-kasir"></span> • Pembeli: <span id="struk-pembeli"></span></p>
         </div>
         <div id="struk-items" class="space-y-1 border-b border-dashed pb-2"></div>
         <div class="space-y-1">
@@ -614,6 +690,8 @@
   </div>
   </div>
 
+  <section id="print-report" hidden></section>
+
   <script src="supabase-config.js"></script>
   <script>
     const INFO_TOKO = {
@@ -627,7 +705,9 @@
       address: 'Jl. Kubis IV No.26, Pondok Cabe Ilir, Pamulang, Tangerang Selatan, 15418',
       wa: '0882-0224-07109',
       instagram: '@Risolerrr_',
-      theme: 'pink'
+      theme: 'pink',
+      headerFont: 'Nunito',
+      headerSize: 22
     };
     const DEFAULT_PRODUCTS = [
       { id: 1, nama: 'Risol Mayo Beef', harga: 8000, stok: 25 },
@@ -649,6 +729,8 @@
     let riwayat = JSON.parse(localStorage.getItem('mbaer_risolerrr_riwayat')) || [];
     let teksStrukTerakhir = '';
     let targetHapus = null;
+    let targetRetur = null;
+    const OWNER_EMAIL = 'erikasafitri177@gmail.com';
 
     const formatRupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     function buatClientSupabase(projectUrl, publishableKey) {
@@ -861,6 +943,12 @@
             prefer = 'resolution=merge-duplicates,return=representation';
             return builder;
           },
+          update(row) {
+            method = 'PATCH';
+            payload = row;
+            prefer = 'return=representation';
+            return builder;
+          },
           async single() {
             const cleanQuery = query.replace(/&$/, '').replace(/\?&/, '?');
             const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, {
@@ -886,7 +974,12 @@
         };
         return builder;
       };
-      return { auth, from, recoveryMode: Boolean(window.recoveryMode) };
+      return {
+        auth,
+        from,
+        invoke: (action, payload = {}) => invokeFunction(action, payload),
+        recoveryMode: Boolean(window.recoveryMode)
+      };
     }
     function loginEmail(username) {
       return username.trim();
@@ -912,6 +1005,12 @@
       document.getElementById('receipt-store-address').textContent = settings.address;
       document.getElementById('receipt-store-contact').textContent =
         [settings.wa ? `WA: ${settings.wa}` : '', settings.instagram ? `IG: ${settings.instagram}` : ''].filter(Boolean).join(' | ');
+      const font = ['Nunito', 'Quicksand', 'Comic Sans MS', 'Trebuchet MS', 'Arial'].includes(settings.headerFont)
+        ? settings.headerFont
+        : 'Nunito';
+      const size = [18, 22, 26, 30].includes(Number(settings.headerSize)) ? Number(settings.headerSize) : 22;
+      document.documentElement.style.setProperty('--header-font', `"${font}"`);
+      document.documentElement.style.setProperty('--header-size', `${size}px`);
     }
     function terapkanTema(theme) {
       const allowed = ['pink', 'amber', 'lavender', 'mint'];
@@ -933,10 +1032,16 @@
       document.getElementById('setting-store-address').value = settings.address;
       document.getElementById('setting-store-wa').value = settings.wa;
       document.getElementById('setting-store-ig').value = settings.instagram;
+      document.getElementById('setting-header-font').value = settings.headerFont || 'Nunito';
+      document.getElementById('setting-header-size').value = String(settings.headerSize || 22);
       document.getElementById('setting-username').value = namaPengguna();
       document.getElementById('setting-recovery-email').value =
         currentUser?.email?.endsWith('@users.risolerrr.id') ? '' : (currentUser?.email || '');
+      document.getElementById('reset-history-button').classList.toggle('hidden', !isOwner());
       terapkanTema(settings.theme);
+    }
+    function isOwner() {
+      return String(currentUser?.email || '').toLowerCase() === OWNER_EMAIL;
     }
     async function muatDataCloud() {
       let { data, error } = await supabaseClient
@@ -966,6 +1071,7 @@
     }
     async function mulaiSesi(session) {
       currentUser = session.user;
+      document.getElementById('nama-kasir').value = namaPengguna();
       try {
         await muatDataCloud();
         tampilkanApp(true);
@@ -1086,6 +1192,7 @@
       }
       await supabaseClient.auth.signOut();
       currentUser = null;
+      document.getElementById('nama-kasir').value = '';
       tampilkanApp(false);
       setLoginError('');
     }
@@ -1126,19 +1233,19 @@
       localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(riwayat));
       if (!supabaseClient || !currentUser) return Promise.resolve();
       const savedProducts = JSON.parse(JSON.stringify(produk));
-      const savedHistory = JSON.parse(JSON.stringify(riwayat));
       const saveOperation = saveChain.then(async () => {
-        const updatedAt = new Date().toISOString();
         const payload = {
-          id: 1,
-          products: savedProducts,
-          history: savedHistory,
-          updated_at: updatedAt
+          products: savedProducts
         };
         if (settingsCloudReady) payload.settings = JSON.parse(JSON.stringify(settings));
-        const { data, error } = await supabaseClient.from('pos_state').upsert(payload).select('updated_at').single();
+        const { data, error } = await supabaseClient.from('pos_state')
+          .update(payload)
+          .eq('id', 1)
+          .eq('updated_at', lastRemoteUpdate)
+          .select('updated_at')
+          .single();
         if (error) throw error;
-        lastRemoteUpdate = data.updated_at || updatedAt;
+        lastRemoteUpdate = data.updated_at || lastRemoteUpdate;
       });
       saveChain = saveOperation.catch(error => {
         showToast(`Gagal menyimpan ke cloud: ${error.message}`);
@@ -1158,13 +1265,16 @@
         storeName: document.getElementById('setting-store-name').value.trim(),
         address: document.getElementById('setting-store-address').value.trim(),
         wa: document.getElementById('setting-store-wa').value.trim(),
-        instagram: document.getElementById('setting-store-ig').value.trim()
+        instagram: document.getElementById('setting-store-ig').value.trim(),
+        headerFont: document.getElementById('setting-header-font').value,
+        headerSize: Number(document.getElementById('setting-header-size').value)
       };
       terapkanProfilToko();
       status.textContent = 'Menyimpan...';
       try {
         await simpanData();
         status.textContent = 'Profil toko tersimpan dan tersinkron ke perangkat lain.';
+        showToast('Profil toko dan font header diperbarui');
       } catch (error) {
         settings = previous;
         terapkanProfilToko();
@@ -1257,11 +1367,16 @@
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[c]);
     }
+    function totalRefund(r) { return Math.max(0, Number(r.refundAmount || 0)); }
+    function omzetBersih(r) { return Math.max(0, Number(r.total || 0) - totalRefund(r)); }
     function renderSemua() {
-      const omzet = riwayat.reduce((s, r) => s + (r.total || 0), 0);
+      const omzetKotor = riwayat.reduce((s, r) => s + Number(r.total || 0), 0);
+      const refund = riwayat.reduce((s, r) => s + totalRefund(r), 0);
+      const omzet = riwayat.reduce((s, r) => s + omzetBersih(r), 0);
       const totalStok = produk.reduce((s, p) => s + (p.stok || 0), 0);
       const lowStok = produk.filter(p => p.stok <= 5).length;
       document.getElementById('dash-omzet').textContent = formatRupiah(omzet);
+      document.getElementById('dash-omzet-detail').textContent = `Kotor ${formatRupiah(omzetKotor)} • Refund ${formatRupiah(refund)}`;
       document.getElementById('dash-trx').textContent = riwayat.length;
       document.getElementById('dash-stok').textContent = totalStok;
       document.getElementById('dash-low').textContent = `${lowStok} menu stok menipis (≤5)`;
@@ -1269,13 +1384,13 @@
       document.getElementById('dash-riwayat').innerHTML = riwayat.length
         ? riwayat.slice(-4).reverse().map(r => `
           <div class="flex justify-between items-center p-3 rounded-xl bg-stone-50 border border-stone-100 text-sm">
-            <div><p class="font-semibold">${escapeHtml(r.detail)}</p><p class="text-xs text-stone-500">${escapeHtml(r.waktu)} • ${escapeHtml(r.metode || 'Tunai')}</p></div>
-            <span class="font-bold text-emerald-700">${formatRupiah(r.total)}</span>
+            <div><p class="font-semibold">${escapeHtml(r.detail)}</p><p class="text-xs text-stone-500">${escapeHtml(r.waktu)} • ${escapeHtml(r.metode || 'Tunai')} • Kasir: ${escapeHtml(r.cashierName || 'Kasir lama')}${r.buyerName ? ` • Pembeli: ${escapeHtml(r.buyerName)}` : ''}</p></div>
+            <span class="font-bold ${totalRefund(r) ? 'text-rose-700' : 'text-emerald-700'}">${formatRupiah(omzetBersih(r))}</span>
           </div>`).join('')
         : '<p class="text-sm text-stone-400 py-4 text-center">Belum ada transaksi.</p>';
 
       const rekapMetode = { Tunai: 0, QRIS: 0, Transfer: 0 };
-      riwayat.forEach(r => rekapMetode[r.metode || 'Tunai'] = (rekapMetode[r.metode || 'Tunai'] || 0) + (r.total || 0));
+      riwayat.forEach(r => rekapMetode[r.metode || 'Tunai'] = (rekapMetode[r.metode || 'Tunai'] || 0) + omzetBersih(r));
       document.getElementById('dash-metode').innerHTML = Object.entries(rekapMetode).map(([m, val]) => `
         <div class="flex justify-between items-center p-3 rounded-xl bg-stone-50"><span class="font-semibold">${m}</span><span class="font-bold text-amber-800">${formatRupiah(val)}</span></div>`).join('');
 
@@ -1311,13 +1426,107 @@
         </tr>`).join('');
 
       document.getElementById('total-omzet').textContent = formatRupiah(omzet);
+      document.getElementById('total-refund').textContent = formatRupiah(refund);
+      document.getElementById('total-gross').textContent = formatRupiah(omzetKotor);
       document.getElementById('daftar-riwayat').innerHTML = riwayat.length
-        ? riwayat.map((r, idx) => ({ r, idx })).reverse().map(({ r, idx }) => `
+        ? riwayat.map((r, idx) => ({ r, idx })).reverse().map(({ r, idx }) => {
+          const canRefund = Array.isArray(r.items) && r.items.some(item => Number(item.qty) > Number(item.returnedQty || 0));
+          const refundButton = canRefund ? `<button onclick="bukaModalRetur(${idx})" class="text-xs font-semibold text-amber-800">Retur / Refund</button>` : '';
+          const ownerButton = isOwner() ? `<button onclick="bukaModalPassword(${idx})" class="text-xs font-semibold text-rose-600">Hapus</button>` : '';
+          const refundNote = totalRefund(r) ? `<p class="text-xs text-rose-700 mt-1">Refund ${formatRupiah(totalRefund(r))} • Omzet bersih ${formatRupiah(omzetBersih(r))}</p>` : '';
+          const status = r.status === 'refunded' ? 'Refund penuh' : r.status === 'partially_refunded' ? 'Refund sebagian' : 'Lunas';
+          return `
           <div class="border border-stone-200 p-3.5 rounded-xl bg-stone-50 flex flex-wrap justify-between items-center gap-2 text-sm">
-            <div><p class="font-bold">${escapeHtml(r.waktu)} <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${escapeHtml(r.metode || 'Tunai')}</span></p><p class="text-stone-600 text-xs mt-1">${escapeHtml(r.detail)}</p></div>
-            <div class="flex items-center gap-3"><span class="font-extrabold text-emerald-700">${formatRupiah(r.total)}</span><button onclick="bukaModalPassword(${idx})" class="text-xs font-semibold text-rose-600">Hapus</button></div>
-          </div>`).join('')
+            <div><p class="font-bold">${escapeHtml(r.waktu)} <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${escapeHtml(r.metode || 'Tunai')}</span> <span class="text-xs text-stone-500">${status}</span></p><p class="text-stone-600 text-xs mt-1">${escapeHtml(r.detail)}</p><p class="text-xs text-stone-500 mt-1">Kasir: ${escapeHtml(r.cashierName || 'Kasir lama')} • Pembeli: ${escapeHtml(r.buyerName || '-')}</p>${refundNote}</div>
+            <div class="flex items-center gap-3"><span class="font-extrabold ${totalRefund(r) ? 'text-rose-700' : 'text-emerald-700'}">${formatRupiah(omzetBersih(r))}</span>${refundButton}${ownerButton}</div>
+          </div>`;
+        }).join('')
         : '<p class="text-stone-400 text-sm py-6 text-center">Belum ada transaksi.</p>';
+    }
+    function dataLaporan() {
+      const gross = riwayat.reduce((sum, transaction) => sum + Number(transaction.total || 0), 0);
+      const refund = riwayat.reduce((sum, transaction) => sum + totalRefund(transaction), 0);
+      return {
+        gross,
+        refund,
+        net: Math.max(0, gross - refund),
+        rows: [...riwayat].reverse()
+      };
+    }
+    function statusTransaksi(transaction) {
+      if (transaction.status === 'refunded') return 'Refund penuh';
+      if (transaction.status === 'partially_refunded') return 'Refund sebagian';
+      return 'Lunas';
+    }
+    function ringkasanRefund(transaction) {
+      return (transaction.refunds || []).map(refund => {
+        const reason = refund.reason ? ` (${refund.reason})` : '';
+        const actor = refund.actor ? ` oleh ${refund.actor}` : '';
+        return `${refund.waktu || ''}: ${formatRupiah(refund.amount)}${actor}${reason}`;
+      }).join(' | ');
+    }
+    function csvCell(value) {
+      let text = String(value ?? '');
+      if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+    function unduhLaporanExcel() {
+      const report = dataLaporan();
+      const rows = [
+        ['Waktu', 'ID Transaksi', 'Kasir', 'Pembeli', 'Rincian', 'Metode Bayar', 'Penjualan Kotor', 'Total Refund', 'Omzet Bersih', 'Status', 'Rincian Refund'],
+        ...report.rows.map(transaction => [
+          transaction.waktu,
+          transaction.id,
+          transaction.cashierName || 'Kasir lama',
+          transaction.buyerName || '',
+          transaction.detail || '',
+          transaction.metode || 'Tunai',
+          Number(transaction.total || 0),
+          totalRefund(transaction),
+          omzetBersih(transaction),
+          statusTransaksi(transaction),
+          ringkasanRefund(transaction)
+        ])
+      ];
+      const content = '\uFEFFsep=;\r\n' + rows.map(row => row.map(csvCell).join(';')).join('\r\n');
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `laporan-omzet-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      const objectUrl = link.href;
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    }
+    function simpanLaporanPdf() {
+      const report = dataLaporan();
+      const rows = report.rows.map(transaction => `<tr>
+        <td>${escapeHtml(transaction.waktu || '')}</td>
+        <td>${escapeHtml(transaction.cashierName || 'Kasir lama')}</td>
+        <td>${escapeHtml(transaction.buyerName || '-')}</td>
+        <td>${escapeHtml(transaction.detail || '')}</td>
+        <td>${escapeHtml(transaction.metode || 'Tunai')}</td>
+        <td>${formatRupiah(transaction.total)}</td>
+        <td>${formatRupiah(totalRefund(transaction))}</td>
+        <td>${formatRupiah(omzetBersih(transaction))}</td>
+        <td>${statusTransaksi(transaction)}</td>
+      </tr>`).join('');
+      const printReport = document.getElementById('print-report');
+      printReport.innerHTML = `<h1>Laporan Omzet - ${escapeHtml(settings.storeName)}</h1>
+        <p>Dibuat: ${escapeHtml(new Date().toLocaleString('id-ID'))}</p>
+        <div class="report-summary">
+          <strong>Penjualan kotor: ${formatRupiah(report.gross)}</strong>
+          <strong>Total refund: ${formatRupiah(report.refund)}</strong>
+          <strong>Omzet bersih: ${formatRupiah(report.net)}</strong>
+        </div>
+        <table><thead><tr><th>Waktu</th><th>Kasir</th><th>Pembeli</th><th>Rincian</th><th>Metode</th><th>Kotor</th><th>Refund</th><th>Bersih</th><th>Status</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="9">Belum ada transaksi.</td></tr>'}</tbody></table>`;
+      printReport.hidden = false;
+      const cleanup = () => { printReport.hidden = true; };
+      window.addEventListener('afterprint', cleanup, { once: true });
+      window.print();
+      setTimeout(cleanup, 30000);
     }
 
     function tambahKeKeranjang(id) {
@@ -1346,48 +1555,72 @@
     }
     async function prosesBayar() {
       if (!keranjang.length) return showToast('Keranjang masih kosong!');
+      const cashierName = document.getElementById('nama-kasir').value.trim();
+      if (!cashierName) {
+        document.getElementById('nama-kasir').focus();
+        return showToast('Isi nama kasir terlebih dahulu.');
+      }
       const total = keranjang.reduce((s, x) => s + x.harga * x.qty, 0);
       const metode = document.getElementById('metode-bayar').value;
       const bayar = metode === 'Tunai' ? (parseInt(document.getElementById('input-bayar').value) || 0) : total;
       if (bayar < total) return showToast('Uang bayar kurang!');
-      const produkSebelumBayar = JSON.parse(JSON.stringify(produk));
-      const riwayatSebelumBayar = JSON.parse(JSON.stringify(riwayat));
-      const waktu = new Date().toLocaleString('id-ID');
-      const ringkasan = [], linesWA = [`*${INFO_TOKO.nama.toUpperCase()}*`, INFO_TOKO.alamat, `WA: ${INFO_TOKO.wa} | IG: ${INFO_TOKO.ig}`, waktu, '----------------'];
+      const checkoutButton = document.getElementById('checkout-button');
+      checkoutButton.disabled = true;
+      const linesWA = [`*${INFO_TOKO.nama.toUpperCase()}*`, INFO_TOKO.alamat, `WA: ${INFO_TOKO.wa} | IG: ${INFO_TOKO.ig}`];
       let htmlItems = '';
-      keranjang.forEach(item => {
-        const p = produk.find(x => x.id === item.id);
-        if (p) p.stok = Math.max(0, p.stok - item.qty);
-        const sub = item.qty * item.harga;
-        ringkasan.push(`${item.nama} (${item.qty}×)`);
-        htmlItems += `<div class="flex justify-between"><span>${escapeHtml(item.nama)} ×${item.qty}</span><span>${formatRupiah(sub)}</span></div>`;
-        linesWA.push(`${item.nama} ×${item.qty} = ${formatRupiah(sub)}`);
-      });
-      const kembali = bayar - total;
-      riwayat.push({ waktu, total, metode, detail: ringkasan.join(', ') });
       try {
-        await simpanData();
+        const result = await supabaseClient.invoke('sale', {
+          items: keranjang.map(item => ({ id: item.id, qty: item.qty })),
+          metode,
+          bayar,
+          cashierName,
+          buyerName: document.getElementById('nama-pembeli').value.trim()
+        });
+        terapkanStateTransaksi(result);
+        const transaction = result.transaction;
+        const waktu = transaction.waktu;
+        const saleTotal = Number(transaction.total);
+        const paid = Number(transaction.bayar);
+        const kembali = Math.max(0, paid - saleTotal);
+        document.getElementById('struk-kasir').textContent = transaction.cashierName || namaPengguna();
+        document.getElementById('struk-pembeli').textContent = transaction.buyerName || '-';
+        linesWA.push(`Kasir: ${transaction.cashierName || namaPengguna()}`);
+        if (transaction.buyerName) linesWA.push(`Pembeli: ${transaction.buyerName}`);
+        transaction.items.forEach(item => {
+          const sub = Number(item.qty) * Number(item.harga);
+          htmlItems += `<div class="flex justify-between"><span>${escapeHtml(item.nama)} ×${item.qty}</span><span>${formatRupiah(sub)}</span></div>`;
+          linesWA.push(`${item.nama} ×${item.qty} = ${formatRupiah(sub)}`);
+        });
+        document.getElementById('struk-waktu').textContent = waktu;
+        document.getElementById('struk-items').innerHTML = htmlItems;
+        document.getElementById('struk-total').textContent = formatRupiah(saleTotal);
+        document.getElementById('struk-bayar').textContent = formatRupiah(paid);
+        document.getElementById('struk-kembali').textContent = formatRupiah(kembali);
+        document.getElementById('struk-metode').textContent = metode;
+        linesWA.push('----------------', `Total: *${formatRupiah(saleTotal)}*`, `Bayar (${metode}): ${formatRupiah(paid)}`, `Kembali: ${formatRupiah(kembali)}`, `Terima kasih sudah belanja di ${INFO_TOKO.nama}!`);
       } catch (error) {
-        produk = produkSebelumBayar;
-        riwayat = riwayatSebelumBayar;
-        localStorage.setItem('mbaer_risolerrr_produk', JSON.stringify(produk));
-        localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(riwayat));
-        renderSemua();
-        showToast(`Transaksi batal; gagal menyimpan ke cloud: ${error.message}`);
+        checkoutButton.disabled = false;
+        showToast(`Transaksi belum diproses: ${error.message}`);
         return;
       }
-      document.getElementById('struk-waktu').textContent = waktu;
-      document.getElementById('struk-items').innerHTML = htmlItems;
-      document.getElementById('struk-total').textContent = formatRupiah(total);
-      document.getElementById('struk-bayar').textContent = formatRupiah(bayar);
-      document.getElementById('struk-kembali').textContent = formatRupiah(kembali);
-      document.getElementById('struk-metode').textContent = metode;
-      linesWA.push('----------------', `Total: *${formatRupiah(total)}*`, `Bayar (${metode}): ${formatRupiah(bayar)}`, `Kembali: ${formatRupiah(kembali)}`, `Terima kasih sudah belanja di ${INFO_TOKO.nama}!`);
       teksStrukTerakhir = linesWA.join('\n');
       document.getElementById('wa-tujuan').value = '';
       document.getElementById('modal-struk').classList.remove('hidden');
       keranjang = [];
       document.getElementById('input-bayar').value = '';
+      document.getElementById('nama-pembeli').value = '';
+      checkoutButton.disabled = false;
+      renderSemua();
+    }
+    function terapkanStateTransaksi(state) {
+      if (!Array.isArray(state?.products) || !Array.isArray(state?.history)) {
+        throw new Error('Respons transaksi dari server tidak lengkap.');
+      }
+      produk = state.products;
+      riwayat = state.history;
+      if (state.updated_at) lastRemoteUpdate = state.updated_at;
+      localStorage.setItem('mbaer_risolerrr_produk', JSON.stringify(produk));
+      localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(riwayat));
       renderSemua();
     }
     function kirimStrukWA() {
@@ -1446,7 +1679,9 @@
       }
     }
     function bukaModalPassword(target) {
-      targetHapus = target;
+      if (!isOwner()) return showToast('Aksi ini hanya tersedia untuk akun owner.');
+      targetHapus = target === 'semua' ? 'semua' : riwayat[target]?.id;
+      if (!targetHapus) return showToast('ID transaksi tidak tersedia.');
       document.getElementById('input-password').value = '';
       document.getElementById('pwd-error').classList.add('hidden');
       document.getElementById('pwd-judul').textContent = target === 'semua' ? 'Reset Semua Riwayat & Omzet' : 'Hapus Transaksi Ini';
@@ -1459,35 +1694,97 @@
       document.getElementById('modal-password').classList.add('hidden');
       targetHapus = null;
     }
-    function konfirmasiHapusPassword() {
+    async function konfirmasiHapusPassword() {
       if (!currentUser || document.getElementById('input-password').value.length < 1) {
         document.getElementById('pwd-error').classList.remove('hidden');
         return;
       }
+      if (!isOwner()) return showToast('Aksi ini hanya tersedia untuk akun owner.');
       const errorEl = document.getElementById('pwd-error');
       errorEl.textContent = 'Memverifikasi password akun...';
       errorEl.classList.remove('hidden');
-      supabaseClient.auth.signInWithPassword({
+      const { error } = await supabaseClient.auth.signInWithPassword({
         email: currentUser.email,
         password: document.getElementById('input-password').value
-      }).then(({ error }) => {
-        if (error) {
-          errorEl.textContent = 'Password salah!';
-          return;
-        }
-        if (targetHapus === 'semua') {
-          riwayat = [];
-          showToast('Riwayat & omzet berhasil direset');
-        } else if (typeof targetHapus === 'number') {
-          riwayat.splice(targetHapus, 1);
-          showToast('Transaksi dihapus');
-        }
-        simpanData();
-        tutupModalPassword();
-        renderSemua();
-      }).catch(error => {
-        errorEl.textContent = `Gagal memverifikasi: ${error.message}`;
       });
+      if (error) {
+        errorEl.textContent = 'Password salah!';
+        return;
+      }
+      try {
+        const action = targetHapus === 'semua' ? 'owner_reset_history' : 'owner_delete_transaction';
+        const result = await supabaseClient.invoke(action, targetHapus === 'semua' ? {} : { transactionId: targetHapus });
+        terapkanStateTransaksi(result);
+        showToast(targetHapus === 'semua' ? 'Riwayat & omzet berhasil direset' : 'Transaksi dihapus');
+        tutupModalPassword();
+      } catch (error) {
+        errorEl.textContent = `Gagal memverifikasi: ${error.message}`;
+      }
+    }
+    function bukaModalRetur(index) {
+      const transaction = riwayat[index];
+      if (!transaction?.id || !Array.isArray(transaction.items)) {
+        return showToast('Rincian barang transaksi ini tidak tersedia untuk retur.');
+      }
+      const returnable = transaction.items.some(item => Number(item.qty) > Number(item.returnedQty || 0));
+      if (!returnable) return showToast('Semua barang pada transaksi ini sudah diretur.');
+      targetRetur = transaction;
+      document.getElementById('retur-reason').value = '';
+      document.getElementById('retur-error').textContent = '';
+      document.getElementById('retur-items').innerHTML = transaction.items.map((item, itemIndex) => {
+        const remaining = Math.max(0, Number(item.qty) - Number(item.returnedQty || 0));
+        return `<label class="flex items-center justify-between gap-3 border rounded-xl p-3 text-sm">
+          <span><strong>${escapeHtml(item.nama)}</strong><span class="block text-xs text-stone-500">Terjual ${item.qty} • Sudah retur ${Number(item.returnedQty || 0)} • Sisa ${remaining}</span></span>
+          <input id="retur-qty-${itemIndex}" type="number" min="0" max="${remaining}" value="0" class="border border-stone-300 rounded-lg p-2 w-20" aria-label="Jumlah retur ${escapeHtml(item.nama)}">
+        </label>`;
+      }).join('');
+      perbaruiTotalRetur();
+      document.getElementById('retur-items').querySelectorAll('input').forEach(input => input.addEventListener('input', perbaruiTotalRetur));
+      document.getElementById('modal-retur').classList.remove('hidden');
+    }
+    function perbaruiTotalRetur() {
+      if (!targetRetur) return;
+      const amount = targetRetur.items.reduce((sum, item, index) => {
+        const qty = Number(document.getElementById(`retur-qty-${index}`)?.value || 0);
+        return sum + qty * Number(item.harga);
+      }, 0);
+      document.getElementById('retur-total').textContent = `Estimasi refund: ${formatRupiah(amount)}`;
+    }
+    function tutupModalRetur() {
+      document.getElementById('modal-retur').classList.add('hidden');
+      targetRetur = null;
+    }
+    async function konfirmasiRetur() {
+      if (!targetRetur) return;
+      const transactionId = targetRetur.id;
+      const previousRefundAmount = Number(targetRetur.refundAmount || 0);
+      const items = targetRetur.items.map((item, index) => ({
+        id: item.id,
+        qty: Number(document.getElementById(`retur-qty-${index}`).value || 0)
+      })).filter(item => item.qty > 0);
+      const errorEl = document.getElementById('retur-error');
+      if (!items.length) {
+        errorEl.textContent = 'Pilih minimal satu barang untuk diretur.';
+        return;
+      }
+      const button = document.querySelector('#modal-retur button[onclick="konfirmasiRetur()"]');
+      button.disabled = true;
+      errorEl.textContent = 'Menyimpan retur...';
+      try {
+        const result = await supabaseClient.invoke('refund', {
+          transactionId,
+          items,
+          reason: document.getElementById('retur-reason').value.trim()
+        });
+        const amountThisRefund = Number(result.transaction.refundAmount || 0) - previousRefundAmount;
+        terapkanStateTransaksi(result);
+        tutupModalRetur();
+        showToast(`Refund ${formatRupiah(amountThisRefund)} tercatat. Omzet bersih sudah diperbarui.`);
+      } catch (error) {
+        errorEl.textContent = `Gagal mencatat retur: ${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
     }
     inisialisasiAplikasi();
   </script>

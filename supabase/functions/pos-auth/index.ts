@@ -4,6 +4,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const publishableKey = Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
   Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const ownerEmail = (Deno.env.get("POS_OWNER_EMAIL") ?? "").trim().toLowerCase();
 const siteUrl = Deno.env.get("POS_SITE_URL") ?? "https://erikafarmasi177-crypto.github.io/pos-kasir-risolerrr/";
 const allowedOrigins = new Set([
   "https://erikafarmasi177-crypto.github.io",
@@ -97,6 +98,14 @@ async function sendRecovery(email: string) {
   }
 }
 
+async function authenticatedUser(request: Request) {
+  const token = (request.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data.user) return null;
+  return data.user;
+}
+
 Deno.serve(async request => {
   const origin = request.headers.get("Origin");
   if (request.method === "OPTIONS") return jsonResponse({}, 200, origin);
@@ -146,17 +155,65 @@ Deno.serve(async request => {
       }, 200, origin);
     }
 
+    if (["sale", "refund", "owner_delete_transaction", "owner_reset_history"].includes(body.action)) {
+      const user = await authenticatedUser(request);
+      if (!user) return jsonResponse({ error: "Sesi login tidak valid; silakan masuk kembali." }, 401, origin);
+      const ownerAction = body.action.startsWith("owner_");
+      if (ownerAction && !ownerEmail) {
+        return jsonResponse({ error: "Email owner belum dikonfigurasi pada fungsi POS." }, 500, origin);
+      }
+      if (ownerAction && user.email?.toLowerCase() !== ownerEmail) {
+        return jsonResponse({ error: "Aksi ini hanya tersedia untuk akun owner." }, 403, origin);
+      }
+      let cashierName = "";
+      if (body.action === "sale" || body.action === "refund") {
+        const { data: usernameRow, error: usernameError } = await admin
+          .from("pos_usernames")
+          .select("username")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (usernameError) throw usernameError;
+        const defaultCashierName = usernameRow?.username ||
+          user.user_metadata?.pos_username ||
+          user.email?.split("@")[0] ||
+          "Kasir";
+        cashierName = body.action === "sale"
+          ? String(body.cashierName ?? "").trim().slice(0, 80) || defaultCashierName
+          : defaultCashierName;
+      }
+      const actionPayload = body.action === "sale"
+        ? {
+          items: body.items,
+          metode: body.metode,
+          bayar: body.bayar,
+          cashierName,
+          buyerName: String(body.buyerName ?? "").trim().slice(0, 120)
+        }
+        : body.action === "refund"
+          ? { transactionId: body.transactionId, items: body.items, reason: body.reason, cashierName }
+          : body.action === "owner_delete_transaction"
+            ? { transactionId: body.transactionId }
+            : {};
+      const { data, error } = await admin.rpc("pos_apply", {
+        p_action: body.action,
+        p_payload: actionPayload,
+        p_actor: user.id
+      });
+      if (error) throw error;
+      return jsonResponse(data, 200, origin);
+    }
+
     if (body.action === "update_account") {
-      const authorization = request.headers.get("Authorization") ?? "";
-      const token = authorization.replace(/^Bearer\s+/i, "");
-      if (!token) return jsonResponse({ error: "Sesi login diperlukan." }, 401, origin);
-      const { data: userData, error: userError } = await admin.auth.getUser(token);
-      if (userError || !userData.user) return jsonResponse({ error: "Sesi tidak valid; silakan login ulang." }, 401, origin);
+      const authenticated = await authenticatedUser(request);
+      if (!authenticated) return jsonResponse({ error: "Sesi tidak valid; silakan login ulang." }, 401, origin);
 
       const username = normalizedUsername(body.username);
       const email = String(body.email ?? "").trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.endsWith("@users.risolerrr.id")) {
         return jsonResponse({ error: "Masukkan email pemulihan yang benar-benar bisa menerima email." }, 400, origin);
+      }
+      if (ownerEmail && authenticated.email?.toLowerCase() === ownerEmail && email !== ownerEmail) {
+        return jsonResponse({ error: "Email utama akun owner tidak dapat diubah dari POS." }, 403, origin);
       }
       const { data: existing, error: existingError } = await admin
         .from("pos_usernames")
@@ -164,23 +221,23 @@ Deno.serve(async request => {
         .eq("username", username)
         .maybeSingle();
       if (existingError) throw existingError;
-      if (existing?.user_id && existing.user_id !== userData.user.id) {
+      if (existing?.user_id && existing.user_id !== authenticated.id) {
         return jsonResponse({ error: "Username sudah digunakan akun lain." }, 409, origin);
       }
 
       const { data: updated, error: updateError } = await admin.auth.admin.updateUserById(
-        userData.user.id,
+        authenticated.id,
         {
           email,
           email_confirm: true,
           user_metadata: {
-            ...userData.user.user_metadata,
+            ...authenticated.user_metadata,
             pos_username: String(body.username).trim()
           }
         }
       );
       if (updateError) throw updateError;
-      await saveUsername(username, userData.user.id);
+      await saveUsername(username, authenticated.id);
       return jsonResponse({ user: updated.user }, 200, origin);
     }
 
