@@ -689,7 +689,7 @@
       button.disabled = false;
       button.textContent = 'Masuk';
       if (error) {
-        setLoginError('Login gagal. Periksa username/email dan password.');
+        setLoginError(`Login gagal: ${error.message}. Periksa password dan pastikan email user Supabase sudah terkonfirmasi.`);
         return;
       }
       await mulaiSesi(data.session);
