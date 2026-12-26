@@ -1,0 +1,2 @@
+[functions.pos-auth]
+verify_jwt = false

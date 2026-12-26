@@ -2,8 +2,12 @@ create table if not exists public.pos_state (
   id integer primary key check (id = 1),
   products jsonb not null,
   history jsonb not null,
+  settings jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+alter table public.pos_state
+  add column if not exists settings jsonb not null default '{}'::jsonb;
 
 alter table public.pos_state enable row level security;
 
@@ -45,3 +49,13 @@ begin
   end if;
 end
 $$;
+
+create table if not exists public.pos_usernames (
+  username text primary key,
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.pos_usernames enable row level security;
+revoke all on public.pos_usernames from anon, authenticated, public;
+grant all on public.pos_usernames to service_role;
