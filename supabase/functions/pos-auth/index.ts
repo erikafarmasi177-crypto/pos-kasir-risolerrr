@@ -98,6 +98,206 @@ async function sendRecovery(email: string) {
   }
 }
 
+async function loadPosState() {
+  const { data, error } = await admin
+    .from("pos_state")
+    .select("products, history, updated_at")
+    .eq("id", 1)
+    .single();
+  if (error) throw error;
+  return {
+    products: Array.isArray(data?.products) ? data.products : [],
+    history: Array.isArray(data?.history) ? data.history : [],
+    updated_at: data?.updated_at ?? null
+  };
+}
+
+async function savePosState(products: unknown[], history: unknown[], expectedUpdatedAt: string | null) {
+  let attempt = 0;
+  while (attempt < 3) {
+    attempt++;
+    const updatedAt = new Date().toISOString();
+    let query = admin
+      .from("pos_state")
+      .update({
+        products,
+        history,
+        updated_at: updatedAt
+      })
+      .eq("id", 1);
+    if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+    const { data, error } = await query.select("products, history, updated_at").single();
+    if (!error) return data;
+    if (attempt >= 3) throw error;
+  }
+  throw new Error("Gagal menyimpan transaksi.");
+}
+
+function rupiahTime(value = new Date()) {
+  const parts = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  }).formatToParts(value);
+  const get = (type: string) => parts.find(part => part.type === type)?.value ?? "";
+  return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}:${get("second")}`;
+}
+
+async function processPosAction(action: string, payload: Record<string, unknown>, actorName: string, actorId: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const state = await loadPosState();
+    let products = state.products.map((product: any) => ({ ...product }));
+    let history = state.history.map((transaction: any) => ({
+      ...transaction,
+      items: Array.isArray(transaction.items) ? transaction.items : [],
+      refunds: Array.isArray(transaction.refunds) ? transaction.refunds : [],
+      refundAmount: Number(transaction.refundAmount || 0)
+    }));
+
+    if (action === "owner_reset_history") {
+      const saved = await savePosState(products, [], state.updated_at);
+      return { ...saved, transaction: null };
+    }
+
+    if (action === "owner_delete_transaction") {
+      const transactionId = String(payload.transactionId ?? "");
+      if (!transactionId) throw new Error("Transaksi tidak ditemukan.");
+      history = history.filter((transaction: any) => String(transaction.id) !== transactionId);
+      const saved = await savePosState(products, history, state.updated_at);
+      return { ...saved, transaction: null };
+    }
+
+    if (action === "sale") {
+      const inputItems = Array.isArray(payload.items) ? payload.items : [];
+      if (!inputItems.length) throw new Error("Keranjang transaksi kosong.");
+      const method = String(payload.metode ?? "");
+      if (!["Tunai", "QRIS", "Transfer"].includes(method)) throw new Error("Metode pembayaran tidak valid.");
+      const ids = inputItems.map((item: any) => String(item.id));
+      if (new Set(ids).size !== ids.length) throw new Error("Menu yang sama tidak boleh muncul berulang.");
+
+      const soldItems: any[] = [];
+      let total = 0;
+      for (const input of inputItems as any[]) {
+        const qty = Number(input.qty);
+        if (!Number.isInteger(qty) || qty < 1) throw new Error("Jumlah produk harus lebih dari nol.");
+        const productIndex = products.findIndex((product: any) => String(product.id) === String(input.id));
+        if (productIndex < 0) throw new Error("Menu pada keranjang tidak ditemukan.");
+        const product = products[productIndex];
+        const stock = Number(product.stok);
+        const price = Number(product.harga);
+        if (!Number.isFinite(stock) || !Number.isFinite(price) || price < 0) throw new Error("Data menu tidak valid.");
+        if (stock < qty) throw new Error(`Stok menu ${product.nama} tidak mencukupi.`);
+        products[productIndex] = { ...product, stok: stock - qty };
+        total += price * qty;
+        soldItems.push({
+          id: product.id,
+          nama: product.nama,
+          harga: price,
+          qty,
+          returnedQty: 0
+        });
+      }
+
+      const paid = method === "Tunai" ? Number(payload.bayar || 0) : total;
+      if (!Number.isFinite(paid) || paid < total) throw new Error("Uang bayar kurang.");
+      const cashierName = String(payload.cashierName ?? "").trim().slice(0, 80) || actorName;
+      const buyerName = String(payload.buyerName ?? "").trim().slice(0, 120);
+      const detail = soldItems.map(item => `${item.nama} (${item.qty}×)`).join(", ");
+      const transaction = {
+        id: crypto.randomUUID(),
+        waktu: rupiahTime(),
+        createdAt: new Date().toISOString(),
+        total,
+        metode: method,
+        bayar: paid,
+        cashierName,
+        buyerName,
+        detail,
+        items: soldItems,
+        status: "completed",
+        refundAmount: 0,
+        refunds: []
+      };
+      history.push(transaction);
+      const saved = await savePosState(products, history, state.updated_at);
+      return { ...saved, transaction };
+    }
+
+    if (action === "refund") {
+      const transactionId = String(payload.transactionId ?? "");
+      const inputItems = Array.isArray(payload.items) ? payload.items : [];
+      if (!transactionId || !inputItems.length) throw new Error("Pilih transaksi dan barang retur.");
+      const transactionIndex = history.findIndex((transaction: any) => String(transaction.id) === transactionId);
+      if (transactionIndex < 0) throw new Error("Transaksi tidak ditemukan.");
+      const transaction = history[transactionIndex];
+      const transactionItems = Array.isArray(transaction.items) ? transaction.items : [];
+      if (!transactionItems.length) throw new Error("Rincian barang transaksi lama tidak tersedia untuk retur.");
+      if (transaction.status === "refunded") throw new Error("Transaksi sudah direfund penuh.");
+      const ids = inputItems.map((item: any) => String(item.id));
+      if (new Set(ids).size !== ids.length) throw new Error("Setiap menu hanya boleh dipilih satu kali untuk retur.");
+
+      let refundAmount = 0;
+      for (const input of inputItems as any[]) {
+        const qty = Number(input.qty);
+        if (!Number.isInteger(qty) || qty < 1) throw new Error("Jumlah retur harus lebih dari nol.");
+        const lineIndex = transactionItems.findIndex((item: any) => String(item.id) === String(input.id));
+        if (lineIndex < 0) throw new Error("Barang retur tidak ada di transaksi.");
+        const line = transactionItems[lineIndex];
+        const returnedQty = Number(line.returnedQty || 0);
+        const soldQty = Number(line.qty);
+        if (qty > soldQty - returnedQty) throw new Error("Jumlah retur melebihi sisa barang yang dapat diretur.");
+        const price = Number(line.harga);
+        if (!Number.isFinite(price) || price < 0) throw new Error("Harga barang pada transaksi tidak valid.");
+        transactionItems[lineIndex] = { ...line, returnedQty: returnedQty + qty };
+        refundAmount += price * qty;
+
+        const productIndex = products.findIndex((product: any) => String(product.id) === String(input.id));
+        if (productIndex >= 0) {
+          const product = products[productIndex];
+          products[productIndex] = { ...product, stok: Number(product.stok || 0) + qty };
+        } else {
+          products.push({
+            id: line.id,
+            nama: line.nama,
+            harga: price,
+            stok: qty
+          });
+        }
+      }
+
+      if (refundAmount <= 0) throw new Error("Nilai refund harus lebih dari nol.");
+      const allReturned = transactionItems.every((item: any) =>
+        Number(item.returnedQty || 0) >= Number(item.qty)
+      );
+      const refundRecord = {
+        amount: refundAmount,
+        waktu: rupiahTime(),
+        reason: String(payload.reason ?? "").trim().slice(0, 300),
+        actor: actorName
+      };
+      const updatedTransaction = {
+        ...transaction,
+        items: transactionItems,
+        refundAmount: Number(transaction.refundAmount || 0) + refundAmount,
+        status: allReturned ? "refunded" : "partially_refunded",
+        refundedAt: new Date().toISOString(),
+        refunds: [...transaction.refunds, refundRecord]
+      };
+      history[transactionIndex] = updatedTransaction;
+      const saved = await savePosState(products, history, state.updated_at);
+      return { ...saved, transaction: updatedTransaction };
+    }
+
+    throw new Error("Aksi transaksi tidak dikenal.");
+  }
+  throw new Error("Transaksi dibatalkan karena data berubah bersamaan.");
+}
+
 async function authenticatedUser(request: Request) {
   const token = (request.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
@@ -194,13 +394,13 @@ Deno.serve(async request => {
           : body.action === "owner_delete_transaction"
             ? { transactionId: body.transactionId }
             : {};
-      const { data, error } = await admin.rpc("pos_apply", {
-        p_action: body.action,
-        p_payload: actionPayload,
-        p_actor: user.id
-      });
-      if (error) throw error;
-      return jsonResponse(data, 200, origin);
+      const result = await processPosAction(
+        body.action,
+        actionPayload,
+        cashierName || String(user.user_metadata?.pos_username || user.email?.split("@")[0] || "Kasir"),
+        user.id
+      );
+      return jsonResponse(result, 200, origin);
     }
 
     if (body.action === "update_account") {
