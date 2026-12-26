@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>POS Toko Mbaer - Risolerrr</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #292524; background: #f5f5f4; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1; }
+    .items-center { align-items: center; }
+    .items-baseline { align-items: baseline; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+    .text-2xl { font-size: 24px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .font-semibold { font-weight: 600; }
+    .font-bold, .font-extrabold { font-weight: 700; }
+    .font-mono { font-family: monospace; }
+    .text-white { color: #fff; }
+    .text-stone-400 { color: #a8a29e; }
+    .text-stone-500 { color: #78716c; }
+    .text-stone-600 { color: #57534e; }
+    .text-stone-800 { color: #292524; }
+    .text-amber-100 { color: #fef3c7; }
+    .text-amber-700, .text-amber-800, .text-amber-900 { color: #92400e; }
+    .text-emerald-700, .text-emerald-800 { color: #047857; }
+    .text-rose-600, .text-rose-700 { color: #e11d48; }
+    .bg-white { background: #fff; }
+    .bg-stone-50 { background: #fafaf9; }
+    .bg-stone-100, .bg-stone-200 { background: #e7e5e4; }
+    .bg-amber-100 { background: #fef3c7; }
+    .bg-amber-600, .bg-amber-700 { background: #b45309; }
+    .bg-emerald-50 { background: #ecfdf5; }
+    .bg-emerald-600, .bg-emerald-700 { background: #059669; }
+    .bg-rose-600, .bg-rose-700 { background: #e11d48; }
+    .bg-black\/50 { background: rgba(0,0,0,.5); }
+    .bg-white\/15 { background: rgba(255,255,255,.15); }
+    .bg-white\/20 { background: rgba(255,255,255,.20); }
+    .rounded-xl { border-radius: 12px; }
+    .rounded-2xl { border-radius: 16px; }
+    .rounded-lg { border-radius: 8px; }
+    .shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .shadow-lg { box-shadow: 0 8px 20px rgba(0,0,0,.14); }
+    .shadow-xl { box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+    .border { border: 1px solid #e7e5e4; }
+    .border-b { border-bottom: 1px solid #e7e5e4; }
+    .border-t { border-top: 1px solid #e7e5e4; }
+    .border-dashed { border-style: dashed; }
+    .border-stone-100 { border-color: #f5f5f4; }
+    .border-stone-200 { border-color: #e7e5e4; }
+    .border-stone-300 { border-color: #d6d3d1; }
+    .p-1 { padding: 4px; } .p-1\.5 { padding: 6px; }
+    .p-2 { padding: 8px; } .p-2\.5 { padding: 10px; } .p-3 { padding: 12px; }
+    .p-3\.5 { padding: 14px; } .p-4 { padding: 16px; } .p-5 { padding: 20px; }
+    .px-1\.5 { padding-left: 6px; padding-right: 6px; } .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; } .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-3\.5 { padding-left: 14px; padding-right: 14px; } .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; } .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; } .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .py-4 { padding-top: 16px; padding-bottom: 16px; } .py-6 { padding-top: 24px; padding-bottom: 24px; }
+    .pb-2 { padding-bottom: 8px; } .pb-3 { padding-bottom: 12px; } .pb-4 { padding-bottom: 16px; }
+    .pt-1 { padding-top: 4px; } .pt-2 { padding-top: 8px; } .pt-4 { padding-top: 16px; }
+    .m-0 { margin: 0; } .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-2\.5 { gap: 10px; } .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; } .gap-5 { gap: 20px; } .space-y-1 > * + * { margin-top: 4px; }
+    .space-y-2 > * + * { margin-top: 8px; } .space-y-2\.5 > * + * { margin-top: 10px; }
+    .space-y-3 > * + * { margin-top: 12px; } .space-y-5 > * + * { margin-top: 20px; } .space-y-6 > * + * { margin-top: 24px; }
+    .w-full { width: 100%; } .h-fit { height: fit-content; } .max-w-sm { max-width: 384px; }
+    .max-w-7xl { max-width: 1280px; } .max-h-64 { max-height: 256px; } .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; } .whitespace-nowrap { white-space: nowrap; }
+    .fixed { position: fixed; } .sticky { position: sticky; } .inset-0 { inset: 0; }
+    .bottom-5 { bottom: 20px; } .right-5 { right: 20px; } .top-0 { top: 0; } .top-20 { top: 80px; }
+    .z-30 { z-index: 30; } .z-50 { z-index: 50; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0,1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -.02em; } .tracking-wider { letter-spacing: .08em; }
+    .leading-tight { line-height: 1.1; }
+    .opacity-50 { opacity: .5; } .cursor-not-allowed { cursor: not-allowed; }
+    header { background: linear-gradient(90deg,#f8a8c5,#f4bfd1,#c98db1); color: #fff; }
+    header > div { min-height: 66px; }
+    header button, main button { border: 0; }
+    input, select { background: #fff; border: 1px solid #d6d3d1; }
+    .min-h-screen { min-height: 100vh; }
+    .bg-gradient-to-r { background: linear-gradient(90deg,#f8a8c5,#f4bfd1,#c98db1); }
+    .bg-gradient-to-br { background: linear-gradient(135deg,#d97706,#ea580c); }
+
+    body { background: linear-gradient(135deg,#fff7fa 0%,#fff0f5 50%,#fffafc 100%); }
+    #hal-kasir {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 8px 8px, rgba(244,179,202,.28) 2px, transparent 2.5px) 0 0/28px 28px,
+        #fff8fb;
+      border-radius: 24px;
+      padding: 14px;
+    }
+    #hal-kasir > div {
+      background: rgba(255,255,255,.94);
+      border-color: #f4bfd1;
+      box-shadow: 0 10px 28px rgba(211,123,158,.10);
+    }
+    #hal-kasir input,
+    #hal-kasir select { border-color: #f2b9cf; background: #fffafb; }
+    #hal-kasir input:focus,
+    #hal-kasir select:focus { outline: 2px solid #f5a7c4; outline-offset: 1px; }
+    #hal-kasir button[class*="border"] {
+      border-color: #f4bfd1;
+      background: #fffafd;
+    }
+    #hal-kasir button[class*="hover:border-amber"] {
+      border-color: #efafc6;
+      background: #fff4f8;
+    }
+    #hal-kasir .text-amber-700,
+    #hal-kasir .text-amber-800 { color: #c05f89; }
+    #hal-kasir .bg-emerald-600 { background: #df86a7; }
+    #hal-kasir .bg-emerald-50 { background: #fff0f6; color: #a84c74; }
+    #hal-kasir .bg-stone-50 { background: #fff7fa; }
+    .kasir-sticker {
+      position: absolute;
+      z-index: 4;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid rgba(255,255,255,.95);
+      box-shadow: 0 7px 18px rgba(186,94,132,.22);
+      pointer-events: none;
+    }
+    .kasir-sticker-left { left: -25px; bottom: 18px; transform: rotate(-8deg); }
+    .kasir-sticker-right { right: -24px; top: 110px; transform: rotate(7deg); }
+    .header-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.95);
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(135,65,91,.18);
+    }
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg,#fff7fa,#fce7f0 52%,#fffafc);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+      border: 1px solid #f2c4d5;
+      border-radius: 24px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 18px 50px rgba(177,91,128,.15);
+    }
+    .login-card input {
+      width: 100%;
+      padding: 12px 14px;
+      margin-top: 6px;
+      border: 1px solid #efc2d3;
+      border-radius: 12px;
+      background: #fffafd;
+    }
+    .login-card button { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: #d9799e; color: white; font-weight: 700; }
+    #login-error { min-height: 18px; color: #be123c; font-size: 13px; }
+    #app-shell[hidden], #login-screen[hidden] { display: none !important; }
+    .logout-btn { border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.16); color: white; padding: 8px 12px; border-radius: 12px; }
+    @media (max-width: 640px) {
+      .kasir-sticker { width: 58px; height: 58px; }
+      .kasir-sticker-left { left: -12px; bottom: 8px; }
+      .kasir-sticker-right { right: -10px; top: 80px; }
+      #hal-kasir { padding: 8px; }
+    }
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .sm\:w-60 { width: 240px; } .sm\:p-6 { padding: 24px; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .lg\:col-span-2 { grid-column: span 2 / span 2; }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #area-struk, #area-struk * { visibility: visible; }
+      #area-struk {
+        position: fixed; left: 0; top: 0; width: 58mm;
+        padding: 4mm; font-size: 11px;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-stone-100 text-stone-800 min-h-screen">
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden bg-stone-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
+
+  <section id="login-screen" class="login-screen">
+    <form id="login-form" class="login-card">
+      <div class="text-center">
+        <img src="logo-risolerrr.png" alt="Logo Risolerrr" style="width:92px;height:92px;object-fit:cover;border-radius:50%;margin:0 auto 14px;border:3px solid #f2c4d5;">
+        <h1 class="text-2xl font-extrabold" style="color:#a84c74;">Masuk POS Kasir</h1>
+        <p class="text-sm text-stone-500 mt-1">Toko Mbaer - Risolerrr</p>
+      </div>
+      <label class="block text-sm font-semibold mt-4" for="login-username">Email / username</label>
+      <input id="login-username" autocomplete="username" required placeholder="Email atau username">
+      <label class="block text-sm font-semibold mt-3" for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password" required placeholder="Password">
+      <p id="login-error" class="mt-3" role="alert"></p>
+      <button type="submit" class="mt-2">Masuk</button>
+      <p class="text-xs text-stone-500 mt-4 text-center">Data menu, stok, dan transaksi disinkronkan melalui akun POS.</p>
+    </form>
+  </section>
+
+  <div id="app-shell" hidden>
+  <header class="bg-gradient-to-r from-amber-800 via-amber-700 to-orange-700 text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2">
+        <img src="logo-risolerrr.png" alt="Logo Risolerrr" class="header-logo">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Toko Mbaer - Risolerrr</h1>
+          <p class="text-[11px] text-amber-100">Jl. Kubis IV No.26, Pondok Cabe Ilir, Pamulang • 0882-0224-07109 • @Risolerrr_</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap gap-1.5">
+        <button data-nav="dashboard" onclick="tampilkanHalaman('dashboard')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Dashboard</button>
+        <button data-nav="kasir" onclick="tampilkanHalaman('kasir')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Kasir</button>
+        <button data-nav="produk" onclick="tampilkanHalaman('produk')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Kelola Menu</button>
+        <button data-nav="riwayat" onclick="tampilkanHalaman('riwayat')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Riwayat</button>
+        <button onclick="keluarAkun()" class="logout-btn text-sm font-semibold">Keluar</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6 no-print">
+    <section id="hal-dashboard" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/70">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Omzet</p>
+          <p id="dash-omzet" class="text-2xl font-extrabold text-emerald-700 mt-1">Rp 0</p>
+          <p class="text-xs text-stone-500 mt-1">Akumulasi transaksi tersimpan</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/70">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Jumlah Transaksi</p>
+          <p id="dash-trx" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+          <p class="text-xs text-stone-500 mt-1">Nota berhasil diproses</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/70">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Stok Menu</p>
+          <p id="dash-stok" class="text-2xl font-extrabold mt-1">0</p>
+          <p id="dash-low" class="text-xs text-rose-600 mt-1">0 menu stok menipis</p>
+        </div>
+        <div class="bg-gradient-to-br from-amber-600 to-orange-600 text-white rounded-2xl p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-100">Aksi Cepat</p>
+          <p class="text-base font-bold mt-1">Siap melayani pembeli?</p>
+          <div class="flex gap-2 mt-3">
+            <button onclick="tampilkanHalaman('kasir')" class="flex-1 bg-white text-amber-800 font-bold text-xs py-2 rounded-xl">Buka Kasir</button>
+            <button onclick="tampilkanHalaman('produk')" class="px-3 bg-white/20 text-white font-semibold text-xs py-2 rounded-xl">+ Menu</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-stone-200/70">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold">Transaksi Terbaru</h2>
+            <button onclick="tampilkanHalaman('riwayat')" class="text-xs font-semibold text-amber-700">Lihat semua →</button>
+          </div>
+          <div id="dash-riwayat" class="space-y-2.5"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/70">
+          <h2 class="font-bold mb-4">Ringkasan Metode Bayar</h2>
+          <div id="dash-metode" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hal-kasir" class="hidden grid-cols-1 lg:grid-cols-3 gap-5">
+      <img src="logo-risolerrr.png" alt="" class="kasir-sticker kasir-sticker-left">
+      <img src="logo-risolerrr.png" alt="" class="kasir-sticker kasir-sticker-right">
+      <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-stone-200/70">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <img src="logo-risolerrr.png" alt="Logo Risolerrr"
+              class="w-14 h-14 rounded-full border-2 border-amber-700 object-cover bg-white"
+              style="width:56px;height:56px;border-radius:999px;border:2px solid #b45309;object-fit:cover;">
+            <div>
+              <h2 class="text-lg font-bold">Pilih Menu</h2>
+              <p class="text-xs text-stone-500">Klik kartu untuk memasukkan ke keranjang</p>
+            </div>
+          </div>
+          <input type="text" id="cari-produk" oninput="renderSemua()" placeholder="Cari varian risol..."
+            class="border border-stone-300 rounded-xl px-3.5 py-2 text-sm w-full sm:w-60">
+        </div>
+        <div id="daftar-produk-kasir" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200/70 h-fit sticky top-20">
+        <div class="flex items-center justify-between border-b pb-3 mb-3">
+          <h2 class="text-lg font-bold">Keranjang</h2>
+          <button onclick="kosongkanKeranjang()" class="text-xs text-rose-600">Reset</button>
+        </div>
+        <div id="isi-keranjang" class="space-y-2 mb-4 max-h-64 overflow-y-auto"></div>
+        <div class="border-t pt-4 space-y-3">
+          <div class="flex justify-between items-baseline">
+            <span class="text-sm font-medium text-stone-600">Total</span>
+            <span id="total-harga" class="font-extrabold text-xl text-amber-800">Rp 0</span>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600">Metode Bayar</label>
+            <select id="metode-bayar" onchange="hitungKembalian()" class="w-full border border-stone-300 rounded-xl p-2.5 mt-1 text-sm bg-white">
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer">Transfer</option>
+            </select>
+          </div>
+          <div id="wrap-bayar">
+            <label class="text-xs font-semibold text-stone-600">Uang Bayar (Rp)</label>
+            <input type="number" id="input-bayar" oninput="hitungKembalian()" placeholder="Contoh: 50000"
+              class="w-full border border-stone-300 rounded-xl p-2.5 mt-1 text-sm">
+          </div>
+          <div class="flex justify-between text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">
+            <span>Kembalian</span><span id="teks-kembalian">Rp 0</span>
+          </div>
+          <button onclick="prosesBayar()" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold">Bayar &amp; Buat Struk</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="hal-produk" class="hidden bg-white p-5 rounded-2xl shadow-sm border border-stone-200/70 space-y-5">
+      <div>
+        <h2 class="text-lg font-bold mb-3">Tambah Menu Baru</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input type="text" id="prod-nama" placeholder="Nama Menu" class="border border-stone-300 p-2.5 rounded-xl text-sm">
+          <input type="number" id="prod-harga" placeholder="Harga (Rp)" class="border border-stone-300 p-2.5 rounded-xl text-sm">
+          <input type="number" id="prod-stok" placeholder="Stok Awal" class="border border-stone-300 p-2.5 rounded-xl text-sm">
+          <button onclick="tambahProduk()" class="bg-amber-700 text-white p-2.5 rounded-xl font-bold text-sm">+ Tambah Menu</button>
+        </div>
+      </div>
+      <div>
+        <h3 class="font-bold mb-3">Daftar Menu &amp; Stok</h3>
+        <div class="overflow-x-auto rounded-xl border border-stone-200">
+          <table class="w-full text-left text-sm">
+            <thead><tr class="bg-stone-100">
+              <th class="p-3 border-b">Nama Menu</th><th class="p-3 border-b">Harga</th><th class="p-3 border-b">Stok</th><th class="p-3 border-b text-center">Aksi</th>
+            </tr></thead>
+            <tbody id="tabel-produk" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="hal-riwayat" class="hidden bg-white p-5 rounded-2xl shadow-sm border border-stone-200/70 space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4">
+        <div>
+          <h2 class="text-lg font-bold">Riwayat Penjualan</h2>
+          <p class="text-xs text-stone-500">Hapus riwayat / reset omzet dilindungi password</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="text-right bg-emerald-50 px-4 py-2 rounded-xl">
+            <span class="text-[11px] uppercase text-emerald-800 font-semibold">Total Omzet</span>
+            <p id="total-omzet" class="font-extrabold text-emerald-700 text-lg">Rp 0</p>
+          </div>
+          <button onclick="bukaModalPassword('semua')" class="bg-rose-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold">Reset Omzet &amp; Riwayat</button>
+        </div>
+      </div>
+      <div id="daftar-riwayat" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <div id="modal-edit" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="text-base font-bold">Edit Menu</h3>
+      <input type="hidden" id="edit-idx">
+      <div><label class="text-xs font-semibold text-stone-600">Nama Menu</label><input type="text" id="edit-nama" class="w-full border border-stone-300 rounded-xl p-2.5 mt-1 text-sm"></div>
+      <div><label class="text-xs font-semibold text-stone-600">Harga (Rp)</label><input type="number" id="edit-harga" class="w-full border border-stone-300 rounded-xl p-2.5 mt-1 text-sm"></div>
+      <div><label class="text-xs font-semibold text-stone-600">Stok</label><input type="number" id="edit-stok" class="w-full border border-stone-300 rounded-xl p-2.5 mt-1 text-sm"></div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="simpanEditProduk()" class="flex-1 bg-amber-700 text-white py-2.5 rounded-xl text-sm font-bold">Simpan</button>
+        <button onclick="tutupModalEdit()" class="px-4 bg-stone-200 rounded-xl text-sm font-semibold">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-password" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-3">
+      <h3 id="pwd-judul" class="text-base font-bold text-rose-700">Konfirmasi Password</h3>
+      <p id="pwd-desc" class="text-xs text-stone-600">Masukkan password untuk menghapus riwayat transaksi.</p>
+      <input type="password" id="input-password" placeholder="Masukkan password..." class="w-full border border-stone-300 rounded-xl p-2.5 text-sm">
+      <p id="pwd-error" class="text-xs text-rose-600 hidden">Password salah!</p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="konfirmasiHapusPassword()" class="flex-1 bg-rose-600 text-white py-2.5 rounded-xl text-sm font-bold">Hapus</button>
+        <button onclick="tutupModalPassword()" class="px-4 bg-stone-200 rounded-xl text-sm font-semibold">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-struk" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-3">
+      <div id="area-struk" class="font-mono text-xs text-stone-800 space-y-2 bg-stone-50 p-3 rounded-xl border border-dashed border-stone-300">
+        <div class="text-center border-b border-dashed pb-2">
+          <p class="font-bold text-sm">TOKO MBAER - RISOLERRR</p>
+          <p class="text-[10px]">Jl. Kubis IV No.26, Pondok Cabe Ilir</p>
+          <p class="text-[10px]">Pamulang, Tangerang Selatan 15418</p>
+          <p class="text-[10px]">WA: 0882-0224-07109 | IG: @Risolerrr_</p>
+          <p id="struk-waktu" class="text-[10px] mt-1"></p>
+        </div>
+        <div id="struk-items" class="space-y-1 border-b border-dashed pb-2"></div>
+        <div class="space-y-1">
+          <div class="flex justify-between font-bold"><span>TOTAL</span><span id="struk-total"></span></div>
+          <div class="flex justify-between"><span>BAYAR</span><span id="struk-bayar"></span></div>
+          <div class="flex justify-between"><span>KEMBALI</span><span id="struk-kembali"></span></div>
+          <div class="flex justify-between"><span>METODE</span><span id="struk-metode"></span></div>
+        </div>
+        <p class="text-center border-t border-dashed pt-2 text-[10px]">Terima kasih sudah belanja di Toko Mbaer - Risolerrr!</p>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-stone-600">Nomor WA Pembeli (opsional)</label>
+        <input type="tel" id="wa-tujuan" placeholder="Contoh: 081234567890" class="w-full border border-stone-300 rounded-xl p-2 mt-1 text-sm">
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="kirimStrukWA()" class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-bold">Kirim WA</button>
+        <button onclick="window.print()" class="px-3.5 bg-amber-700 text-white py-2.5 rounded-xl text-sm font-bold">Cetak</button>
+        <button onclick="salinStrukWA()" class="px-3 bg-stone-200 rounded-xl text-xs font-semibold">Salin</button>
+        <button onclick="tutupStruk()" class="px-3 bg-stone-100 border rounded-xl text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <script src="supabase-config.js"></script>
+  <script>
+    const INFO_TOKO = {
+      nama: 'Toko Mbaer - Risolerrr',
+      alamat: 'Jl. Kubis IV No.26, Pondok Cabe Ilir, Pamulang, Tangerang Selatan, 15418',
+      wa: '0882-0224-07109',
+      ig: '@Risolerrr_'
+    };
+    const LOGIN_ALIASES = {
+      'tokombaer77': 'tokombaer77@users.risolerrr.id'
+    };
+    const DEFAULT_PRODUCTS = [
+      { id: 1, nama: 'Risol Mayo Beef', harga: 8000, stok: 25 },
+      { id: 2, nama: 'Risol Ayam Pedas', harga: 7000, stok: 25 },
+      { id: 3, nama: 'Matcha Cheese', harga: 7500, stok: 20 },
+      { id: 4, nama: 'Cokelat Cheese', harga: 7000, stok: 20 },
+      { id: 5, nama: 'Cokelat Banana', harga: 6500, stok: 20 }
+    ];
+    let supabaseClient = null;
+    let currentUser = null;
+    let syncPollTimer = null;
+    let lastRemoteUpdate = '';
+    let saveChain = Promise.resolve();
+    let produk = JSON.parse(localStorage.getItem('mbaer_risolerrr_produk')) || DEFAULT_PRODUCTS;
+    let keranjang = [];
+    let riwayat = JSON.parse(localStorage.getItem('mbaer_risolerrr_riwayat')) || [];
+    let teksStrukTerakhir = '';
+    let targetHapus = null;
+
+    const formatRupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    function buatClientSupabase(projectUrl, publishableKey) {
+      const url = projectUrl.replace(/\/+$/, '');
+      const sessionKey = 'mbaer_supabase_session';
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem(sessionKey));
+      } catch (_) {
+        session = null;
+      }
+      const restHeaders = (accessToken) => ({
+        apikey: publishableKey,
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        'Content-Type': 'application/json'
+      });
+      async function authFetch(path, options = {}) {
+        const headers = {
+          apikey: publishableKey,
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          ...(options.headers || {})
+        };
+        const response = await fetch(`${url}${path}`, {
+          ...options,
+          headers
+        });
+        const text = await response.text();
+        let body = null;
+        if (text) {
+          try { body = JSON.parse(text); } catch (_) { body = text; }
+        }
+        if (!response.ok) {
+          const message = body?.msg || body?.message || body?.error_description || `Permintaan gagal (${response.status})`;
+          throw new Error(message);
+        }
+        return body;
+      }
+      async function refreshSession() {
+        if (!session?.refresh_token) throw new Error('Sesi perlu login ulang');
+        const next = await authFetch('/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          body: JSON.stringify({ refresh_token: session.refresh_token })
+        });
+        session = next;
+        localStorage.setItem(sessionKey, JSON.stringify(session));
+        return session;
+      }
+      const auth = {
+        async signInWithPassword({ email, password }) {
+          try {
+            const data = await authFetch('/auth/v1/token?grant_type=password', {
+              method: 'POST',
+              body: JSON.stringify({ email, password })
+            });
+            session = data;
+            localStorage.setItem(sessionKey, JSON.stringify(session));
+            return { data: { session }, error: null };
+          } catch (error) {
+            return { data: { session: null }, error };
+          }
+        },
+        async getSession() {
+          if (!session?.access_token) return { data: { session: null }, error: null };
+          if (session.expires_at && session.expires_at * 1000 <= Date.now()) {
+            try {
+              await refreshSession();
+            } catch (error) {
+              localStorage.removeItem(sessionKey);
+              session = null;
+              return { data: { session: null }, error };
+            }
+          }
+          return { data: { session }, error: null };
+        },
+        async signOut() {
+          if (session?.access_token) {
+            try {
+              await authFetch('/auth/v1/logout', { method: 'POST', body: '{}' });
+            } catch (_) {}
+          }
+          localStorage.removeItem(sessionKey);
+          session = null;
+        }
+      };
+      const from = (table) => {
+        let query = '';
+        let method = 'GET';
+        let payload = null;
+        let prefer = '';
+        const builder = {
+          select(columns) {
+            query += `?select=${encodeURIComponent(columns)}&`;
+            return builder;
+          },
+          eq(column, value) {
+            query += `${encodeURIComponent(column)}=eq.${encodeURIComponent(value)}&`;
+            return builder;
+          },
+          upsert(row) {
+            method = 'POST';
+            payload = row;
+            prefer = 'resolution=merge-duplicates,return=representation';
+            return builder;
+          },
+          async single() {
+            const cleanQuery = query.replace(/&$/, '').replace(/\?&/, '?');
+            const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, {
+              method,
+              headers: {
+                ...restHeaders(session?.access_token),
+                ...(prefer ? { Prefer: prefer } : { Accept: 'application/vnd.pgrst.object+json' })
+              },
+              ...(payload ? { body: JSON.stringify(payload) } : {})
+            });
+            const text = await response.text();
+            let body = null;
+            if (text) {
+              try { body = JSON.parse(text); } catch (_) { body = text; }
+            }
+            if (!response.ok) {
+              const message = body?.message || body?.error_description || body?.hint || `Permintaan data gagal (${response.status})`;
+              return { data: null, error: new Error(message) };
+            }
+            if (Array.isArray(body)) return { data: body[0] || null, error: body[0] ? null : new Error('Data tidak ditemukan') };
+            return { data: body, error: null };
+          }
+        };
+        return builder;
+      };
+      return { auth, from };
+    }
+    function loginEmail(username) {
+      const normalized = username.trim().toLowerCase();
+      return LOGIN_ALIASES[normalized] || normalized;
+    }
+    function setLoginError(message) {
+      document.getElementById('login-error').textContent = message;
+    }
+    function tampilkanApp(aktif) {
+      document.getElementById('login-screen').hidden = aktif;
+      document.getElementById('app-shell').hidden = !aktif;
+    }
+    async function muatDataCloud() {
+      const { data, error } = await supabaseClient
+        .from('pos_state')
+        .select('products, history, updated_at')
+        .eq('id', 1)
+        .single();
+      if (error) throw error;
+      produk = data.products;
+      riwayat = data.history;
+      lastRemoteUpdate = data.updated_at || '';
+      localStorage.setItem('mbaer_risolerrr_produk', JSON.stringify(produk));
+      localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(riwayat));
+    }
+    async function mulaiSesi(session) {
+      currentUser = session.user;
+      try {
+        await muatDataCloud();
+        tampilkanApp(true);
+        tampilkanHalaman('dashboard');
+        pasangSinkronisasiRealtime();
+      } catch (error) {
+        currentUser = null;
+        tampilkanApp(false);
+        setLoginError(`Gagal memuat data cloud: ${error.message}`);
+        await supabaseClient.auth.signOut();
+      }
+    }
+    function pasangSinkronisasiRealtime() {
+      if (syncPollTimer) clearInterval(syncPollTimer);
+      syncPollTimer = setInterval(async () => {
+        try {
+          const { data, error } = await supabaseClient
+            .from('pos_state')
+            .select('products, history, updated_at')
+            .eq('id', 1)
+            .single();
+          if (error) throw error;
+          if (!data.updated_at || data.updated_at <= lastRemoteUpdate) return;
+          produk = data.products;
+          riwayat = data.history;
+          lastRemoteUpdate = data.updated_at;
+          localStorage.setItem('mbaer_risolerrr_produk', JSON.stringify(produk));
+          localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(riwayat));
+          renderSemua();
+          showToast('Data POS diperbarui dari perangkat lain');
+        } catch (error) {
+          showToast(`Sinkronisasi terputus: ${error.message}`);
+        }
+      }, 3000);
+    }
+    document.getElementById('login-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!supabaseClient) {
+        setLoginError('Supabase belum dikonfigurasi. Isi URL dan anon key proyek dahulu.');
+        return;
+      }
+      const username = document.getElementById('login-username').value;
+      const password = document.getElementById('login-password').value;
+      const button = event.currentTarget.querySelector('button[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Memeriksa...';
+      setLoginError('');
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: loginEmail(username),
+        password
+      });
+      button.disabled = false;
+      button.textContent = 'Masuk';
+      if (error) {
+        setLoginError('Login gagal. Periksa username/email dan password.');
+        return;
+      }
+      await mulaiSesi(data.session);
+      document.getElementById('login-password').value = '';
+    });
+    async function keluarAkun() {
+      if (syncPollTimer) {
+        clearInterval(syncPollTimer);
+        syncPollTimer = null;
+      }
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      tampilkanApp(false);
+      setLoginError('');
+    }
+    async function inisialisasiAplikasi() {
+      const config = window.POS_SUPABASE_CONFIG;
+      if (!config?.url || !config?.anonKey ||
+          config.url.includes('GANTI_') || config.anonKey.includes('GANTI_')) {
+        setLoginError('Supabase belum dikonfigurasi. Ikuti langkah di README untuk menghubungkan proyek.');
+        return;
+      }
+      supabaseClient = buatClientSupabase(config.url, config.anonKey);
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        setLoginError(`Gagal memeriksa sesi: ${error.message}`);
+        return;
+      }
+      if (data.session) await mulaiSesi(data.session);
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+    function simpanData() {
+      localStorage.setItem('mbaer_risolerrr_produk', JSON.stringify(produk));
+      localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(riwayat));
+      if (!supabaseClient || !currentUser) return Promise.resolve();
+      const savedProducts = JSON.parse(JSON.stringify(produk));
+      const savedHistory = JSON.parse(JSON.stringify(riwayat));
+      const saveOperation = saveChain.then(async () => {
+        const updatedAt = new Date().toISOString();
+        const { data, error } = await supabaseClient.from('pos_state').upsert({
+          id: 1,
+          products: savedProducts,
+          history: savedHistory,
+          updated_at: updatedAt
+        }).select('updated_at').single();
+        if (error) throw error;
+        lastRemoteUpdate = data.updated_at || updatedAt;
+      });
+      saveChain = saveOperation.catch(error => {
+        showToast(`Gagal menyimpan ke cloud: ${error.message}`);
+      });
+      return saveOperation;
+    }
+    function tampilkanHalaman(nama) {
+      ['dashboard', 'kasir', 'produk', 'riwayat'].forEach(h => {
+        const sec = document.getElementById('hal-' + h);
+        sec.classList.toggle('hidden', nama !== h);
+        if (h === 'kasir') sec.classList.toggle('grid', nama === h);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const aktif = btn.dataset.nav === nama;
+        btn.classList.toggle('bg-white', aktif);
+        btn.classList.toggle('text-amber-900', aktif);
+        btn.classList.toggle('bg-white/15', !aktif);
+        btn.classList.toggle('text-white', !aktif);
+      });
+      renderSemua();
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[c]);
+    }
+    function renderSemua() {
+      const omzet = riwayat.reduce((s, r) => s + (r.total || 0), 0);
+      const totalStok = produk.reduce((s, p) => s + (p.stok || 0), 0);
+      const lowStok = produk.filter(p => p.stok <= 5).length;
+      document.getElementById('dash-omzet').textContent = formatRupiah(omzet);
+      document.getElementById('dash-trx').textContent = riwayat.length;
+      document.getElementById('dash-stok').textContent = totalStok;
+      document.getElementById('dash-low').textContent = `${lowStok} menu stok menipis (≤5)`;
+
+      document.getElementById('dash-riwayat').innerHTML = riwayat.length
+        ? riwayat.slice(-4).reverse().map(r => `
+          <div class="flex justify-between items-center p-3 rounded-xl bg-stone-50 border border-stone-100 text-sm">
+            <div><p class="font-semibold">${escapeHtml(r.detail)}</p><p class="text-xs text-stone-500">${escapeHtml(r.waktu)} • ${escapeHtml(r.metode || 'Tunai')}</p></div>
+            <span class="font-bold text-emerald-700">${formatRupiah(r.total)}</span>
+          </div>`).join('')
+        : '<p class="text-sm text-stone-400 py-4 text-center">Belum ada transaksi.</p>';
+
+      const rekapMetode = { Tunai: 0, QRIS: 0, Transfer: 0 };
+      riwayat.forEach(r => rekapMetode[r.metode || 'Tunai'] = (rekapMetode[r.metode || 'Tunai'] || 0) + (r.total || 0));
+      document.getElementById('dash-metode').innerHTML = Object.entries(rekapMetode).map(([m, val]) => `
+        <div class="flex justify-between items-center p-3 rounded-xl bg-stone-50"><span class="font-semibold">${m}</span><span class="font-bold text-amber-800">${formatRupiah(val)}</span></div>`).join('');
+
+      const kw = (document.getElementById('cari-produk')?.value || '').toLowerCase();
+      document.getElementById('daftar-produk-kasir').innerHTML = produk.filter(p => p.nama.toLowerCase().includes(kw)).map(p => `
+        <button onclick="tambahKeKeranjang(${p.id})" ${p.stok <= 0 ? 'disabled' : ''}
+          class="border rounded-2xl p-3.5 text-left ${p.stok <= 0 ? 'opacity-50 cursor-not-allowed bg-stone-100' : 'bg-white hover:border-amber-500'}">
+          <p class="font-bold text-sm">${escapeHtml(p.nama)}</p>
+          <p class="text-amber-700 font-extrabold text-sm mt-0.5">${formatRupiah(p.harga)}</p>
+          <p class="text-[11px] mt-1 ${p.stok <= 5 ? 'text-rose-600 font-semibold' : 'text-stone-500'}">Stok: ${p.stok}</p>
+        </button>`).join('');
+
+      document.getElementById('isi-keranjang').innerHTML = keranjang.length
+        ? keranjang.map((item, i) => `
+          <div class="flex justify-between items-center text-sm bg-stone-50 p-2.5 rounded-xl border">
+            <div><p class="font-semibold">${escapeHtml(item.nama)}</p><p class="text-xs text-stone-500">${item.qty} × ${formatRupiah(item.harga)}</p></div>
+            <div class="flex items-center gap-2"><span class="font-bold">${formatRupiah(item.qty * item.harga)}</span><button onclick="hapusDariKeranjang(${i})" class="text-rose-600 font-bold px-1.5">×</button></div>
+          </div>`).join('')
+        : '<p class="text-stone-400 text-sm text-center py-6">Keranjang masih kosong</p>';
+
+      const total = keranjang.reduce((s, x) => s + x.harga * x.qty, 0);
+      document.getElementById('total-harga').textContent = formatRupiah(total);
+      hitungKembalian();
+
+      document.getElementById('tabel-produk').innerHTML = produk.map((p, idx) => `
+        <tr class="hover:bg-stone-50">
+          <td class="p-3 font-semibold">${escapeHtml(p.nama)}</td><td class="p-3 text-amber-800 font-semibold">${formatRupiah(p.harga)}</td><td class="p-3">${p.stok}</td>
+          <td class="p-3 text-center space-x-1 whitespace-nowrap">
+            <button onclick="bukaModalEdit(${idx})" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-semibold">Edit</button>
+            <button onclick="ubahStok(${idx}, 5)" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-xs font-semibold">+5</button>
+            <button onclick="hapusProduk(${idx})" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-xs font-semibold">Hapus</button>
+          </td>
+        </tr>`).join('');
+
+      document.getElementById('total-omzet').textContent = formatRupiah(omzet);
+      document.getElementById('daftar-riwayat').innerHTML = riwayat.length
+        ? riwayat.map((r, idx) => ({ r, idx })).reverse().map(({ r, idx }) => `
+          <div class="border border-stone-200 p-3.5 rounded-xl bg-stone-50 flex flex-wrap justify-between items-center gap-2 text-sm">
+            <div><p class="font-bold">${escapeHtml(r.waktu)} <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${escapeHtml(r.metode || 'Tunai')}</span></p><p class="text-stone-600 text-xs mt-1">${escapeHtml(r.detail)}</p></div>
+            <div class="flex items-center gap-3"><span class="font-extrabold text-emerald-700">${formatRupiah(r.total)}</span><button onclick="bukaModalPassword(${idx})" class="text-xs font-semibold text-rose-600">Hapus</button></div>
+          </div>`).join('')
+        : '<p class="text-stone-400 text-sm py-6 text-center">Belum ada transaksi.</p>';
+    }
+
+    function tambahKeKeranjang(id) {
+      const p = produk.find(x => x.id === id);
+      const ada = keranjang.find(x => x.id === id);
+      if (ada) {
+        if (ada.qty < p.stok) ada.qty++;
+        else return showToast('Stok tidak cukup!');
+      } else keranjang.push({ id: p.id, nama: p.nama, harga: p.harga, qty: 1 });
+      renderSemua();
+    }
+    function hapusDariKeranjang(i) { keranjang.splice(i, 1); renderSemua(); }
+    function kosongkanKeranjang() {
+      keranjang = [];
+      document.getElementById('input-bayar').value = '';
+      renderSemua();
+    }
+    function hitungKembalian() {
+      const total = keranjang.reduce((s, x) => s + x.harga * x.qty, 0);
+      const metode = document.getElementById('metode-bayar').value;
+      document.getElementById('wrap-bayar').classList.toggle('hidden', metode !== 'Tunai');
+      if (metode !== 'Tunai') return document.getElementById('teks-kembalian').textContent = formatRupiah(0);
+      const bayar = parseInt(document.getElementById('input-bayar').value) || 0;
+      const kembali = bayar - total;
+      document.getElementById('teks-kembalian').textContent = kembali >= 0 ? formatRupiah(kembali) : 'Kurang ' + formatRupiah(Math.abs(kembali));
+    }
+    async function prosesBayar() {
+      if (!keranjang.length) return showToast('Keranjang masih kosong!');
+      const total = keranjang.reduce((s, x) => s + x.harga * x.qty, 0);
+      const metode = document.getElementById('metode-bayar').value;
+      const bayar = metode === 'Tunai' ? (parseInt(document.getElementById('input-bayar').value) || 0) : total;
+      if (bayar < total) return showToast('Uang bayar kurang!');
+      const produkSebelumBayar = JSON.parse(JSON.stringify(produk));
+      const riwayatSebelumBayar = JSON.parse(JSON.stringify(riwayat));
+      const waktu = new Date().toLocaleString('id-ID');
+      const ringkasan = [], linesWA = [`*${INFO_TOKO.nama.toUpperCase()}*`, INFO_TOKO.alamat, `WA: ${INFO_TOKO.wa} | IG: ${INFO_TOKO.ig}`, waktu, '----------------'];
+      let htmlItems = '';
+      keranjang.forEach(item => {
+        const p = produk.find(x => x.id === item.id);
+        if (p) p.stok = Math.max(0, p.stok - item.qty);
+        const sub = item.qty * item.harga;
+        ringkasan.push(`${item.nama} (${item.qty}×)`);
+        htmlItems += `<div class="flex justify-between"><span>${escapeHtml(item.nama)} ×${item.qty}</span><span>${formatRupiah(sub)}</span></div>`;
+        linesWA.push(`${item.nama} ×${item.qty} = ${formatRupiah(sub)}`);
+      });
+      const kembali = bayar - total;
+      riwayat.push({ waktu, total, metode, detail: ringkasan.join(', ') });
+      try {
+        await simpanData();
+      } catch (error) {
+        produk = produkSebelumBayar;
+        riwayat = riwayatSebelumBayar;
+        localStorage.setItem('mbaer_risolerrr_produk', JSON.stringify(produk));
+        localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(riwayat));
+        renderSemua();
+        showToast(`Transaksi batal; gagal menyimpan ke cloud: ${error.message}`);
+        return;
+      }
+      document.getElementById('struk-waktu').textContent = waktu;
+      document.getElementById('struk-items').innerHTML = htmlItems;
+      document.getElementById('struk-total').textContent = formatRupiah(total);
+      document.getElementById('struk-bayar').textContent = formatRupiah(bayar);
+      document.getElementById('struk-kembali').textContent = formatRupiah(kembali);
+      document.getElementById('struk-metode').textContent = metode;
+      linesWA.push('----------------', `Total: *${formatRupiah(total)}*`, `Bayar (${metode}): ${formatRupiah(bayar)}`, `Kembali: ${formatRupiah(kembali)}`, `Terima kasih sudah belanja di ${INFO_TOKO.nama}!`);
+      teksStrukTerakhir = linesWA.join('\n');
+      document.getElementById('wa-tujuan').value = '';
+      document.getElementById('modal-struk').classList.remove('hidden');
+      keranjang = [];
+      document.getElementById('input-bayar').value = '';
+      renderSemua();
+    }
+    function kirimStrukWA() {
+      let nomor = (document.getElementById('wa-tujuan').value || '').replace(/\D/g, '');
+      if (nomor.startsWith('0')) nomor = '62' + nomor.slice(1);
+      const url = nomor ? `https://wa.me/${nomor}?text=${encodeURIComponent(teksStrukTerakhir)}` : `https://wa.me/?text=${encodeURIComponent(teksStrukTerakhir)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    function salinStrukWA() {
+      navigator.clipboard.writeText(teksStrukTerakhir).then(() => showToast('Struk disalin!'));
+    }
+    function tutupStruk() { document.getElementById('modal-struk').classList.add('hidden'); }
+    function tambahProduk() {
+      const nama = document.getElementById('prod-nama').value.trim();
+      const harga = parseInt(document.getElementById('prod-harga').value);
+      const stok = parseInt(document.getElementById('prod-stok').value);
+      if (!nama || isNaN(harga) || isNaN(stok) || harga < 0 || stok < 0) return showToast('Isi nama, harga, dan stok dengan valid!');
+      produk.push({ id: Date.now(), nama, harga, stok });
+      simpanData();
+      ['prod-nama', 'prod-harga', 'prod-stok'].forEach(id => document.getElementById(id).value = '');
+      showToast('Menu ditambahkan');
+      renderSemua();
+    }
+    function bukaModalEdit(idx) {
+      const p = produk[idx];
+      document.getElementById('edit-idx').value = idx;
+      document.getElementById('edit-nama').value = p.nama;
+      document.getElementById('edit-harga').value = p.harga;
+      document.getElementById('edit-stok').value = p.stok;
+      document.getElementById('modal-edit').classList.remove('hidden');
+    }
+    function tutupModalEdit() { document.getElementById('modal-edit').classList.add('hidden'); }
+    function simpanEditProduk() {
+      const idx = parseInt(document.getElementById('edit-idx').value);
+      const nama = document.getElementById('edit-nama').value.trim();
+      const harga = parseInt(document.getElementById('edit-harga').value);
+      const stok = parseInt(document.getElementById('edit-stok').value);
+      if (!nama || isNaN(harga) || isNaN(stok) || harga < 0 || stok < 0) return showToast('Data edit tidak valid!');
+      produk[idx] = { ...produk[idx], nama, harga, stok };
+      simpanData();
+      tutupModalEdit();
+      showToast('Menu diperbarui');
+      renderSemua();
+    }
+    function ubahStok(idx, delta) {
+      produk[idx].stok = Math.max(0, produk[idx].stok + delta);
+      simpanData();
+      renderSemua();
+    }
+    function hapusProduk(idx) {
+      if (confirm('Yakin hapus menu ini?')) {
+        produk.splice(idx, 1);
+        simpanData();
+        showToast('Menu dihapus');
+        renderSemua();
+      }
+    }
+    function bukaModalPassword(target) {
+      targetHapus = target;
+      document.getElementById('input-password').value = '';
+      document.getElementById('pwd-error').classList.add('hidden');
+      document.getElementById('pwd-judul').textContent = target === 'semua' ? 'Reset Semua Riwayat & Omzet' : 'Hapus Transaksi Ini';
+      document.getElementById('pwd-desc').textContent = target === 'semua'
+        ? 'Masukkan password untuk menghapus seluruh riwayat transaksi dan mereset omzet.'
+        : 'Masukkan password untuk menghapus 1 transaksi.';
+      document.getElementById('modal-password').classList.remove('hidden');
+    }
+    function tutupModalPassword() {
+      document.getElementById('modal-password').classList.add('hidden');
+      targetHapus = null;
+    }
+    function konfirmasiHapusPassword() {
+      if (!currentUser || document.getElementById('input-password').value.length < 1) {
+        document.getElementById('pwd-error').classList.remove('hidden');
+        return;
+      }
+      const errorEl = document.getElementById('pwd-error');
+      errorEl.textContent = 'Memverifikasi password akun...';
+      errorEl.classList.remove('hidden');
+      supabaseClient.auth.signInWithPassword({
+        email: currentUser.email,
+        password: document.getElementById('input-password').value
+      }).then(({ error }) => {
+        if (error) {
+          errorEl.textContent = 'Password salah!';
+          return;
+        }
+        if (targetHapus === 'semua') {
+          riwayat = [];
+          showToast('Riwayat & omzet berhasil direset');
+        } else if (typeof targetHapus === 'number') {
+          riwayat.splice(targetHapus, 1);
+          showToast('Transaksi dihapus');
+        }
+        simpanData();
+        tutupModalPassword();
+        renderSemua();
+      }).catch(error => {
+        errorEl.textContent = `Gagal memverifikasi: ${error.message}`;
+      });
+    }
+    inisialisasiAplikasi();
+  </script>
+</body>
+</html>
