@@ -354,6 +354,7 @@
         <button data-nav="produk" onclick="tampilkanHalaman('produk')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Kelola Menu</button>
         <button data-nav="riwayat" onclick="tampilkanHalaman('riwayat')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Riwayat</button>
         <button data-nav="pengaturan" onclick="tampilkanHalaman('pengaturan')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Pengaturan</button>
+        <span id="akun-aktif" class="flex items-center px-2 text-sm font-bold text-pink-600"></span>
         <button onclick="keluarAkun()" class="logout-btn text-sm font-semibold">Keluar</button>
       </nav>
     </div>
@@ -1072,6 +1073,7 @@
     async function mulaiSesi(session) {
       currentUser = session.user;
       document.getElementById('nama-kasir').value = namaPengguna();
+      document.getElementById('akun-aktif').textContent = (namaPengguna() === 'erikafarmasi177' ? '🐰 ' : '🦆 ') + namaPengguna();
       try {
         await muatDataCloud();
         tampilkanApp(true);
