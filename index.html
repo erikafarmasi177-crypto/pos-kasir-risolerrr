@@ -354,8 +354,16 @@
         <button data-nav="produk" onclick="tampilkanHalaman('produk')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Kelola Menu</button>
         <button data-nav="riwayat" onclick="tampilkanHalaman('riwayat')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Riwayat</button>
         <button data-nav="pengaturan" onclick="tampilkanHalaman('pengaturan')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Pengaturan</button>
-        <span id="akun-aktif" class="flex items-center px-2 text-sm font-bold text-pink-600"></span>
-        <button onclick="keluarAkun()" class="logout-btn text-sm font-semibold">Keluar</button>
+<div class="relative">
+  <button type="button" onclick="toggleMenuAkun(event)" class="px-3 py-2 rounded-lg text-sm font-semibold text-pink-600 hover:bg-pink-50">
+    <span id="akun-aktif"></span> ▾
+  </button>
+  <div id="menu-akun" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 text-left">
+    <button type="button" onclick="aturUsername()" class="block w-full text-left px-4 py-2 text-sm hover:bg-pink-50">Atur Username</button>
+    <button type="button" onclick="gantiPassword()" class="block w-full text-left px-4 py-2 text-sm hover:bg-pink-50">Ganti Password</button>
+    <button type="button" onclick="keluarAkun()" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Keluar</button>
+  </div>
+</div>
       </nav>
     </div>
   </header>
@@ -1205,16 +1213,47 @@ const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, { method,
       setLoginError('Password berhasil diubah. Silakan masuk dengan password baru.');
     });
     async function keluarAkun() {
-      if (syncPollTimer) {
-        clearInterval(syncPollTimer);
-        syncPollTimer = null;
-      }
-      await supabaseClient.auth.signOut();
-      currentUser = null;
-      document.getElementById('nama-kasir').value = '';
-      tampilkanApp(false);
-      setLoginError('');
-    }
+        if (!confirm('Keluar dari akun ini?')) return;
+  await supabaseClient.auth.signOut();
+  location.reload();
+}
+      function toggleMenuAkun(e) {
+  e.stopPropagation();
+  document.getElementById('menu-akun').classList.toggle('hidden');
+}
+document.addEventListener('click', () => {
+  document.getElementById('menu-akun')?.classList.add('hidden');
+});
+function aturUsername() {
+  tampilkanHalaman('pengaturan');
+  setTimeout(() => document.getElementById('setting-username')?.focus(), 100);
+}
+function gantiPassword() {
+  document.getElementById('modal-password').classList.remove('hidden');
+  document.getElementById('pw-baru').focus();
+}
+function tutupModalPassword() {
+  document.getElementById('modal-password').classList.add('hidden');
+  document.getElementById('pw-baru').value = '';
+  document.getElementById('pw-ulang').value = '';
+}
+function toggleLihat(id, btn) {
+  const input = document.getElementById(id);
+  const lihat = input.type === 'password';
+  input.type = lihat ? 'text' : 'password';
+  btn.textContent = lihat ? '🙈' : '👁';
+}
+async function simpanPasswordBaru() {
+  const baru = document.getElementById('pw-baru').value;
+  const ulang = document.getElementById('pw-ulang').value;
+  if (baru.length < 6) return alert('Password minimal 6 karakter.');
+  if (baru !== ulang) return alert('Password tidak sama, coba lagi.');
+  const { error } = await supabaseClient.auth.updateUser({ password: baru });
+  if (error) return alert('Gagal: ' + error.message);
+  tutupModalPassword();
+  alert('Password berhasil diganti.');
+}
+   
     async function inisialisasiAplikasi() {
       const config = window.POS_SUPABASE_CONFIG;
       if (!config?.url || !config?.anonKey ||
@@ -1921,5 +1960,24 @@ document.getElementById('wrap-transfer').classList.toggle('hidden', metode !== '
     }
     inisialisasiAplikasi();
   </script>
+  <div id="modal-password" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+    <h3 class="text-lg font-bold mb-4">Ganti Password</h3>
+    <label class="text-sm font-semibold">Password baru</label>
+    <div class="relative mb-3">
+      <input id="pw-baru" type="password" class="w-full border rounded-lg px-3 py-2 pr-10" placeholder="Minimal 6 karakter">
+      <button type="button" onclick="toggleLihat('pw-baru', this)" class="absolute right-2 top-1/2 -translate-y-1/2">👁</button>
+    </div>
+    <label class="text-sm font-semibold">Ulangi password baru</label>
+    <div class="relative mb-5">
+      <input id="pw-ulang" type="password" class="w-full border rounded-lg px-3 py-2 pr-10" placeholder="Ketik ulang">
+      <button type="button" onclick="toggleLihat('pw-ulang', this)" class="absolute right-2 top-1/2 -translate-y-1/2">👁</button>
+    </div>
+    <div class="flex gap-2 justify-end">
+      <button type="button" onclick="tutupModalPassword()" class="px-4 py-2 rounded-lg bg-gray-100 text-sm font-semibold">Batal</button>
+      <button type="button" onclick="simpanPasswordBaru()" class="px-4 py-2 rounded-lg bg-pink-600 text-white text-sm font-semibold">Simpan</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
