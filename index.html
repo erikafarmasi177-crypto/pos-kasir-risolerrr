@@ -1819,6 +1819,7 @@
       }).join('');
       perbaruiTotalRetur();
       document.getElementById('retur-items').querySelectorAll('input').forEach(input => input.addEventListener('input', perbaruiTotalRetur));
+      document.body.appendChild(document.getElementById('modal-retur'));
       document.getElementById('modal-retur').classList.remove('hidden');
     }
     function perbaruiTotalRetur() {
