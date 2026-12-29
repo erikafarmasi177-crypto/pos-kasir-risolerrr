@@ -291,6 +291,16 @@
       #print-report th { background: #f3f4f6; }
       .no-print { display: none !important; }
     }
+    #hal-kasir { position: relative; isolation: isolate; }
+#hal-kasir::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: 190px 190px;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190' fill='none' stroke='%23db2777' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.16'><g transform='rotate(-18 38 38)'><rect x='14' y='27' width='48' height='22' rx='11'/><circle cx='27' cy='38' r='1.6' fill='%23db2777'/><circle cx='40' cy='34' r='1.6' fill='%23db2777'/><circle cx='51' cy='42' r='1.6' fill='%23db2777'/></g><path d='M128 24c14 4 20 18 12 32-6 10-20 14-30 8 12-2 20-10 22-22 1-8-1-14-4-18z'/><path d='M128 24c2-6 8-9 14-8'/><path d='M28 120 L74 105 L74 134 Z'/><circle cx='54' cy='121' r='5'/><circle cx='40' cy='126' r='3'/><path d='M145 108l4 10 11 1-8 7 2 11-9-6-8 6 2-11-8-7 11-1z'/><path d='M104 156c-8-10-24-2-18 9 4 8 18 14 18 14s14-6 18-14c6-11-10-19-18-9z'/><path d='M10 170q8-10 16 0t16 0t16 0'/><circle cx='96' cy='86' r='2.5'/><circle cx='168' cy='72' r='2.5'/><circle cx='88' cy='132' r='2.5'/></svg>");
+}
   </style>
 </head>
 <body class="bg-stone-100 text-stone-800 min-h-screen">
