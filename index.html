@@ -522,7 +522,15 @@
         <button onclick="simpanLaporanPdf()" class="bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold">Cetak / Simpan PDF</button>
         <p class="self-center text-xs text-stone-500">Laporan memuat penjualan kotor, refund, omzet bersih, kasir, dan pembeli.</p>
       </div>
-      <div id="daftar-riwayat" class="space-y-3"></div>
+     <div class="flex flex-wrap gap-2 items-end mb-3">
+  <label class="text-xs">Bulan<input type="month" id="filter-bulan" class="block border rounded-lg px-2 py-1.5 text-sm"></label>
+  <label class="text-xs">Tahun<input type="number" id="filter-tahun" placeholder="2026" class="block border rounded-lg px-2 py-1.5 text-sm w-24"></label>
+  <label class="text-xs">Dari tanggal<input type="date" id="filter-dari" class="block border rounded-lg px-2 py-1.5 text-sm"></label>
+  <label class="text-xs">Sampai tanggal<input type="date" id="filter-sampai" class="block border rounded-lg px-2 py-1.5 text-sm"></label>
+  <button onclick="terapkanFilterRiwayat()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm">Terapkan</button>
+  <button onclick="resetFilterRiwayat()" class="px-3 py-1.5 rounded-lg bg-stone-200 text-sm">Reset</button>
+</div> <div id="daftar-riwayat" class="space-y-3"></div>
+      
     </section>
 
     <section id="hal-pengaturan" class="hidden space-y-5">
@@ -1115,6 +1123,33 @@ const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, { method,
           terapkanProfilToko();
           terapkanTema(settings.theme);
           isiFormPengaturan();
+         let filterRiwayatAktif = { bulan: '', tahun: '', dari: '', sampai: '' };
+function riwayatTersaring() {
+  return riwayat.filter(r => {
+    const d = new Date(r.createdAt || r.waktu);
+    if (isNaN(d)) return true;
+    const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (filterRiwayatAktif.bulan && ymd.slice(0, 7) !== filterRiwayatAktif.bulan) return false;
+    if (filterRiwayatAktif.tahun && String(d.getFullYear()) !== filterRiwayatAktif.tahun) return false;
+    if (filterRiwayatAktif.dari && ymd < filterRiwayatAktif.dari) return false;
+    if (filterRiwayatAktif.sampai && ymd > filterRiwayatAktif.sampai) return false;
+    return true;
+  });
+}
+function terapkanFilterRiwayat() {
+  filterRiwayatAktif = {
+    bulan: document.getElementById('filter-bulan').value,
+    tahun: document.getElementById('filter-tahun').value,
+    dari: document.getElementById('filter-dari').value,
+    sampai: document.getElementById('filter-sampai').value
+  };
+  renderSemua();
+}
+function resetFilterRiwayat() {
+  ['filter-bulan', 'filter-tahun', 'filter-dari', 'filter-sampai'].forEach(id => document.getElementById(id).value = '');
+  filterRiwayatAktif = { bulan: '', tahun: '', dari: '', sampai: '' };
+  renderSemua();
+}
           renderSemua();
           showToast('Data POS diperbarui dari perangkat lain');
         } catch (error) {
@@ -1360,6 +1395,7 @@ const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, { method,
       status.textContent = 'Password berhasil diperbarui.';
     });
     function tampilkanHalaman(nama) {
+        if (nama === 'pengaturan' && !isOwner()) { alert('Pengaturan hanya bisa diakses owner.'); nama = 'dashboard'; }
       ['dashboard', 'kasir', 'produk', 'riwayat', 'pengaturan'].forEach(h => {
         const sec = document.getElementById('hal-' + h);
         sec.classList.toggle('hidden', nama !== h);
@@ -1435,11 +1471,15 @@ const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, { method,
           </td>
         </tr>`).join('');
 
-      document.getElementById('total-omzet').textContent = formatRupiah(omzet);
-      document.getElementById('total-refund').textContent = formatRupiah(refund);
-      document.getElementById('total-gross').textContent = formatRupiah(omzetKotor);
-      document.getElementById('daftar-riwayat').innerHTML = riwayat.length
-        ? riwayat.map((r, idx) => ({ r, idx })).reverse().map(({ r, idx }) => {
+     const riwayatFilter = riwayatTersaring();
+const grossFilter = riwayatFilter.reduce((sum, r) => sum + Number(r.total || 0), 0);
+const refundFilter = riwayatFilter.reduce((sum, r) => sum + totalRefund(r), 0);
+const omzetFilter = Math.max(0, grossFilter - refundFilter);
+     document.getElementById('total-omzet').textContent = formatRupiah(omzetFilter);
+document.getElementById('total-refund').textContent = formatRupiah(refundFilter);
+document.getElementById('total-gross').textContent = formatRupiah(grossFilter);
+document.getElementById('daftar-riwayat').innerHTML = riwayatFilter.length
+  ? riwayat.map((r, idx) => ({ r, idx })).filter(({ r }) => riwayatFilter.includes(r)).reverse().map(({ r, idx }) => {
           const canRefund = Array.isArray(r.items) && r.items.some(item => Number(item.qty) > Number(item.returnedQty || 0));
           const refundButton = canRefund ? `<button onclick="bukaModalRetur(${idx})" class="text-xs font-semibold text-amber-800">Retur / Refund</button>` : '';
           const ownerButton = isOwner() ? `<button onclick="bukaModalPassword(${idx})" class="text-xs font-semibold text-rose-600">Hapus</button>` : '';
