@@ -1123,33 +1123,7 @@ const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, { method,
           terapkanProfilToko();
           terapkanTema(settings.theme);
           isiFormPengaturan();
-         let filterRiwayatAktif = { bulan: '', tahun: '', dari: '', sampai: '' };
-function riwayatTersaring() {
-  return riwayat.filter(r => {
-    const d = new Date(r.createdAt || r.waktu);
-    if (isNaN(d)) return true;
-    const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    if (filterRiwayatAktif.bulan && ymd.slice(0, 7) !== filterRiwayatAktif.bulan) return false;
-    if (filterRiwayatAktif.tahun && String(d.getFullYear()) !== filterRiwayatAktif.tahun) return false;
-    if (filterRiwayatAktif.dari && ymd < filterRiwayatAktif.dari) return false;
-    if (filterRiwayatAktif.sampai && ymd > filterRiwayatAktif.sampai) return false;
-    return true;
-  });
-}
-function terapkanFilterRiwayat() {
-  filterRiwayatAktif = {
-    bulan: document.getElementById('filter-bulan').value,
-    tahun: document.getElementById('filter-tahun').value,
-    dari: document.getElementById('filter-dari').value,
-    sampai: document.getElementById('filter-sampai').value
-  };
-  renderSemua();
-}
-function resetFilterRiwayat() {
-  ['filter-bulan', 'filter-tahun', 'filter-dari', 'filter-sampai'].forEach(id => document.getElementById(id).value = '');
-  filterRiwayatAktif = { bulan: '', tahun: '', dari: '', sampai: '' };
-  renderSemua();
-}
+       
           renderSemua();
           showToast('Data POS diperbarui dari perangkat lain');
         } catch (error) {
@@ -1415,6 +1389,33 @@ function resetFilterRiwayat() {
     }
     function totalRefund(r) { return Math.max(0, Number(r.refundAmount || 0)); }
     function omzetBersih(r) { return Math.max(0, Number(r.total || 0) - totalRefund(r)); }
+     let filterRiwayatAktif = { bulan: '', tahun: '', dari: '', sampai: '' };
+function riwayatTersaring() {
+  return riwayat.filter(r => {
+    const d = new Date(r.createdAt || r.waktu);
+    if (isNaN(d)) return true;
+    const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (filterRiwayatAktif.bulan && ymd.slice(0, 7) !== filterRiwayatAktif.bulan) return false;
+    if (filterRiwayatAktif.tahun && String(d.getFullYear()) !== filterRiwayatAktif.tahun) return false;
+    if (filterRiwayatAktif.dari && ymd < filterRiwayatAktif.dari) return false;
+    if (filterRiwayatAktif.sampai && ymd > filterRiwayatAktif.sampai) return false;
+    return true;
+  });
+}
+function terapkanFilterRiwayat() {
+  filterRiwayatAktif = {
+    bulan: document.getElementById('filter-bulan').value,
+    tahun: document.getElementById('filter-tahun').value,
+    dari: document.getElementById('filter-dari').value,
+    sampai: document.getElementById('filter-sampai').value
+  };
+  renderSemua();
+}
+function resetFilterRiwayat() {
+  ['filter-bulan', 'filter-tahun', 'filter-dari', 'filter-sampai'].forEach(id => document.getElementById(id).value = '');
+  filterRiwayatAktif = { bulan: '', tahun: '', dari: '', sampai: '' };
+  renderSemua();
+}
     function renderSemua() {
       const omzetKotor = riwayat.reduce((s, r) => s + Number(r.total || 0), 0);
       const refund = riwayat.reduce((s, r) => s + totalRefund(r), 0);
