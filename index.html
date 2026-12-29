@@ -1290,12 +1290,15 @@ async function simpanPasswordBaru() {
       if (data.session) await mulaiSesi(data.session);
     }
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
+  const el = document.getElementById('toast');
+  const isError = /gagal|error|tidak|belum|habis|kurang|wajib|salah|invalid|kosong/i.test(msg);
+  el.textContent = (isError ? '⚠ ' : '✓ ') + msg;
+  el.classList.toggle('bg-red-600', isError);
+  el.classList.toggle('bg-stone-900', !isError);
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), isError ? 4000 : 2400);
+}
     function simpanData() {
       localStorage.setItem('mbaer_risolerrr_produk', JSON.stringify(produk));
       localStorage.setItem('mbaer_risolerrr_riwayat', JSON.stringify(riwayat));
