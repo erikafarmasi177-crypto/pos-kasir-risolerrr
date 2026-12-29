@@ -364,14 +364,13 @@
           <p id="header-store-contact" class="text-[11px] text-white/85" style="color:rgba(157,23,77,.78)">Jl. Kubis IV No.26, Pondok Cabe Ilir, Pamulang • 0882-0224-07109 • @Risolerrr_</p>
         </div>
       </div>
-      <nav class="flex flex-wrap gap-1.5">
-        <button data-nav="dashboard" onclick="tampilkanHalaman('dashboard')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Dashboard</button>
+<nav class="flex flex-wrap gap-1.5 mx-auto justify-center" id="mainNav">
+  <button data-nav="dashboard" onclick="tampilkanHalaman('dashboard')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Dashboard</button>
         <button data-nav="kasir" onclick="tampilkanHalaman('kasir')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Kasir</button>
         <button data-nav="produk" onclick="tampilkanHalaman('produk')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Kelola Menu</button>
         <button data-nav="riwayat" onclick="tampilkanHalaman('riwayat')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Riwayat</button>
         <button data-nav="pengaturan" onclick="tampilkanHalaman('pengaturan')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15">Pengaturan</button>
-<div class="relative">
-  <button type="button" onclick="toggleMenuAkun(event)" class="px-3 py-2 rounded-lg text-sm font-semibold text-pink-600 hover:bg-pink-50">
+        <button type="button" onclick="toggleMenuAkun(event)" class="px-3 py-2 rounded-lg text-sm font-semibold text-pink-600 hover:bg-pink-50">
     <span id="akun-aktif"></span> ▾
   </button>
   <div id="menu-akun" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 text-left">
