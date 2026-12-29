@@ -440,6 +440,15 @@
               <option value="Transfer">Transfer</option>
             </select>
           </div>
+          <div id="wrap-qris" class="hidden text-center">
+<img src="qris.png" alt="QRIS Toko Mbaer" class="w-56 h-56 object-contain mx-auto rounded-xl border">
+<p class="text-xs text-gray-500 mt-1">Scan QRIS, masukkan nominal sesuai total</p>
+</div>
+<div id="wrap-transfer" class="hidden text-center bg-blue-50 border border-blue-200 rounded-xl p-3">
+<p class="text-xs text-gray-500">Transfer BCA</p>
+<p class="text-xl font-bold tracking-wider">6760738148</p>
+<p class="text-sm">a/n Erika Diana Safitri</p>
+</div>
           <div>
             <label class="text-xs font-semibold text-stone-600" for="nama-kasir">Nama Kasir</label>
             <input type="text" id="nama-kasir" maxlength="80" required placeholder="Nama kasir"
@@ -1550,6 +1559,8 @@
       const total = keranjang.reduce((s, x) => s + x.harga * x.qty, 0);
       const metode = document.getElementById('metode-bayar').value;
       document.getElementById('wrap-bayar').classList.toggle('hidden', metode !== 'Tunai');
+      document.getElementById('wrap-qris').classList.toggle('hidden', metode !== 'QRIS');
+document.getElementById('wrap-transfer').classList.toggle('hidden', metode !== 'Transfer');
       if (metode !== 'Tunai') return document.getElementById('teks-kembalian').textContent = formatRupiah(0);
       const bayar = parseInt(document.getElementById('input-bayar').value) || 0;
       const kembali = bayar - total;
