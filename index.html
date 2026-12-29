@@ -960,9 +960,9 @@
             return builder;
           },
           async single() {
-const cleanQuery = query ? '?' + query.replace(/^[?&]+/, '').replace(/&$/, '') : '';            const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, {
-              method,
-              headers: {
+const cleanQuery = query ? '?' + query.replace(/\?/g, '').replace(/^&+/, '').replace(/&$/, '') : '';
+const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, { method,
+            headers: {
                 ...restHeaders(session?.access_token),
                 ...(prefer ? { Prefer: prefer } : { Accept: 'application/vnd.pgrst.object+json' })
               },
