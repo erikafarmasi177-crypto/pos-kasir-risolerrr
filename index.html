@@ -960,8 +960,7 @@
             return builder;
           },
           async single() {
-            const cleanQuery = query.replace(/&$/, '').replace(/\?&/, '?');
-            const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, {
+const cleanQuery = query ? '?' + query.replace(/^[?&]+/, '').replace(/&$/, '') : '';            const response = await fetch(`${url}/rest/v1/${table}${cleanQuery}`, {
               method,
               headers: {
                 ...restHeaders(session?.access_token),
